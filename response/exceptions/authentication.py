@@ -1,0 +1,16 @@
+from response.exceptions.apiException import ApiBaseException
+
+
+class AuthenticationException(ApiBaseException):
+    status_code = 401
+    default_message = "Not authenticated"
+
+
+class InvalidPassword(AuthenticationException):
+    default_message = "Invalid password"
+
+class InvalidEmail(AuthenticationException):
+    default_message = "Invalid email"
+
+class UnAuthorized(AuthenticationException):
+    default_message = "Unauthorized access, please log in"

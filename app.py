@@ -1,0 +1,136 @@
+import re
+from datetime import timedelta
+
+from flask import Flask, request
+from flask_cors import CORS
+from flask_jwt_extended import JWTManager
+from flask_migrate import Migrate
+from werkzeug.exceptions import UnsupportedMediaType, MethodNotAllowed, NotFound, Unauthorized
+
+from database import db
+
+
+from common.config import Config as cfg
+from extensions import get_app_current_user, make_response
+from response.exceptions.apiException import ApiBaseException
+from response.exceptions import authentication as AuthenticationException
+
+
+def create_app():
+    app = Flask(__name__)
+
+    origins = [url.strip() for url in re.split(r'[,\s]+', cfg.CORS_ORIGINS) if url.strip()]
+
+    CORS(app, resources={r"/api/*": {
+        "origins": origins,
+        "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        "allow_headers": ["Content-Type", "Authorization", "Access-Control-Allow-Origin",
+                          "Access-Control-Expose-Headers", "Access-Control-Allow-Credentials"],
+        "expose_headers": ["Access-Control-Allow-Origin", "Set-Cookie"],
+        "supports_credentials": True
+    }})
+
+    # Register blueprints
+    from extensions import auto_register_blueprints
+    auto_register_blueprints(
+        app,
+        blueprint_dir='blueprints',
+        verbose=True
+    )
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///jobboard.db"
+    app.config['SERVER_NAME'] = cfg.SERVER_NAME
+
+    db.init_app(app)
+    migrate = Migrate(app, db) # Gérer les migrations et modification de models
+
+    app.config['JWT_TOKEN_LOCATION'] = ['cookies']
+    app.config['JWT_COOKIE_CSRF_PROTECT'] = False
+    app.config['JWT_COOKIE_SECURE'] = True
+    app.config['JWT_COOKIE_SAMESITE'] = 'None'
+    app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(seconds=cfg.TIME_LIMIT_EXPIRATION_ACCESS_TOKEN)
+    app.config['JWT_SECRET_KEY'] = cfg.JWT_SECRET_KEY
+
+    jwt = JWTManager(app)
+
+    with app.app_context():
+        db.create_all()
+
+    @app.route(f'{cfg.FLASK_URL_PREFIX}/')
+    def index():
+        return "Hello World!"
+
+    # CORS middleware
+    @app.after_request
+    def add_cors_headers(response):
+        origin = request.headers.get('Origin')
+        if (app.testing or
+                cfg.FLASK_DEBUG or
+                (origin in origins)):
+            response.headers['Access-Control-Allow-Origin'] = origin
+            response.headers['Access-Control-Allow-Credentials'] = 'true'
+            response.headers[
+                'Access-Control-Allow-Headers'] = 'Content-Type, Authorization, Access-Control-Allow-Origin, Access-Control-Allow-Headers, Access-Control-Allow-Methods, Access-Control-Expose-Headers'
+            response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+        return response
+
+    # Getting User UUID middleware
+    @app.before_request
+    def get_current_user():
+        if request.method == 'OPTIONS':
+            return
+        request.current_user = get_app_current_user()
+
+    # Exception middleware
+    @app.errorhandler(ApiBaseException)
+    def handle_api_exception(e):
+        return e.to_response()
+
+    @jwt.unauthorized_loader
+    def handle_jwt_unauthorized(e):
+        return AuthenticationException.UnAuthorized().to_response()
+
+    @jwt.expired_token_loader
+    def hande_jwt_expired(header, data):
+        return AuthenticationException.UnAuthorized().to_response()
+
+    @app.errorhandler(Unauthorized)
+    def handle_app_unauthorized(e):
+        return AuthenticationException.UnAuthorized().to_response()
+
+    @app.errorhandler(UnsupportedMediaType)
+    def handle_unsupported_media_type(e):
+        return make_response(
+            {'message': 'Invalid JSON provided'},
+            415
+        )
+
+    @app.errorhandler(MethodNotAllowed)
+    def handle_method_not_allowed(e):
+        return make_response(
+            {'message': 'Method not allowed'},
+            405
+        )
+
+    @app.errorhandler(NotFound)
+    def handle_not_found(e):
+        return make_response(
+            {'message': 'Resource not found'},
+            404
+        )
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_error(e):
+        print(f"Unexpected error: {e}")
+        return make_response(
+            {'message': 'Internal server error'},
+            500
+        )
+
+    return app
+
+
+
+if __name__ == '__main__':
+    app = create_app()
+    app.run(debug=cfg.FLASK_DEBUG)

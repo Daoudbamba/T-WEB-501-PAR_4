@@ -1,0 +1,12 @@
+from response.exceptions.apiException import ApiBaseException
+
+
+class ConflictException(ApiBaseException):
+    status_code = 409
+    default_message = "Cannot proceed because conflict occurred"
+
+class EmailAlreadyExists(ConflictException):
+    default_message = "Email already used"
+    
+class PhoneAlreadyExists(ConflictException):
+    default_message = "Phone already used"

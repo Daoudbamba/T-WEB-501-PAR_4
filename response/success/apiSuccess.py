@@ -1,0 +1,28 @@
+from response.apiResponse import ApiResponse
+from flask import make_response, request
+
+
+class SuccessResponse(ApiResponse):
+    default_status_code = 200
+    default_message = "Success"
+
+    def __init__(self, message=None, status_code=None):
+        self.status_code = status_code or self.default_status_code
+
+        if message:
+            self.message = message
+        else:
+            self.message = self.__class__.default_message
+
+
+class ApiSuccessResponseMessages:
+    SIGNUP_COMPLETE = SuccessResponse(
+        message="User registered successfully",
+        status_code=201
+    )
+    LOGIN_COMPLETE = SuccessResponse(
+        message="Login Successful",
+    )
+    LOGOUT_COMPLETE = SuccessResponse(
+        message="Successfully logged out.",
+    )

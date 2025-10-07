@@ -1,0 +1,10 @@
+from response.exceptions.apiException import ApiBaseException
+
+
+class NotFoundException(ApiBaseException):
+    status_code = 404
+    default_message = "Not Found"
+
+
+class UserNotFound(NotFoundException):
+    default_message = "User not found"
