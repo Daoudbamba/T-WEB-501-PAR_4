@@ -1,0 +1,16 @@
+@media screen and (orientation: landscape) {
+    header {
+        height: 10%;
+
+        h1 {
+            font-size: 2vw;
+            width: 20%;
+        }
+
+        div {
+            button {
+                width: 20%;
+            }
+        }
+    }
+}

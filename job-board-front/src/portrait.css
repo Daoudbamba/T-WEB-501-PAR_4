@@ -1,0 +1,17 @@
+@media screen and (orientation: portrait) {
+    header {
+        height: 7.5%;
+        margin-top: 2.5%;
+
+        h1 {
+            font-size: 4vw;
+            width: 20%;
+        }
+
+        div {
+            button {
+                height: 100%;
+            }
+        }
+    }
+}

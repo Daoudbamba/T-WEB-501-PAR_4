@@ -1,19 +1,43 @@
-body{
+* {
+  border-radius: var(--border-radius);
+}
+
+body {
   width: 100vw;
   height: 100vh;
+  background: var(--main-color);
+  color: var(--main-text-color);
+}
+
+button {
+  color: var(--main-text-color);
 }
 
 header {
-
-  width: 95%;
-  margin-left: 2.5;
-  margin-right: 2.5%;
-  height: 10%;
   display: flex;
   flex-direction: row;
+  justify-content: space-around;
+  align-items: center;
+  width: 100%;
 
-  h1{
-    font-size: 2em;
+  box-shadow: var(--shadow);
 
+  div {
+    width: 20%;
+    height: 100%;
+    text-align: center;
+  }
+
+  input {
+    width: 40%;
+    background: transparent;
+    border: solid 1px white;
+    padding: 1%;
+  }
+
+  button {
+    aspect-ratio: 1;
+    background: transparent;
+    border: var(--border)
   }
 }
