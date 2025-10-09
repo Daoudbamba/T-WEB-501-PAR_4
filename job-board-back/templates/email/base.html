@@ -3,7 +3,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modèle d'email</title>
+    <title>Email Template</title>
     <style type="text/css">body, table, td, a { font-family: Arial, Helvetica, sans-serif !important; }</style>
 </head>
 <body style="font-family: 'Segoe UI', Helvetica, Arial, sans-serif; margin: 0; padding: 0; background-color: #f6f9fc;">
@@ -13,24 +13,24 @@
                 <table role="presentation" style="width: 100%; max-width: 600px; border-collapse: collapse; border: 0; border-spacing: 0; text-align: left; background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);">
                     <tr>
                         <td style="padding: 0;">
-                            <!-- En-tête avec dégradé -->
+                            <!-- Header with gradient -->
                             <div style="background: linear-gradient(90deg,rgba(128, 128, 189, 1) 0%, rgba(0, 212, 255, 1) 100%); padding: 2rem; border-radius: 8px 8px 0 0;">
                               <div style="background: linear-gradient(90deg,rgba(128, 128, 189, 1) 0%, rgba(0, 212, 255, 1) 100%); border-radius: 8px 8px 0 0;">
                                 <div style="text-align: left; display: flex; align-items: center;">
-                                    <img src="" alt="Entreprise" style="width: 80px; height: auto;">
+                                    <img src="" alt="Company" style="width: 80px; height: auto;">
                                     <span style="color: #ffffff; font-size: 24px; font-weight: 600; margin-left: 1rem;">{{ company_name }}</span>
                                 </div>
                             </div>
                             </div>
-                            <!-- Contenu principal -->
+                            <!-- Main content -->
                             <div style="padding: 2.5rem 2rem; color: #1a1a1a; line-height: 1.5;">
                                 {% block content %}{% endblock %}
                             </div>
-                            <!-- Pied de page -->
+                            <!-- Footer -->
                             <div style="background-color: #f8fafc; padding: 2rem; border-radius: 0 0 8px 8px; text-align: center;">
-                                <!-- Séparateur stylisé -->
+                                <!-- Decorative separator -->
                                 <div style="width: 50px; height: 4px; background: linear-gradient(90deg,rgba(128, 128, 189, 1) 0%, rgba(0, 212, 255, 1) 100%); margin: 0 auto 1.5rem;"></div>
-                                <!-- Informations de contact -->
+                                <!-- Contact information -->
                                 <div style="margin-bottom: 1.5rem;">
                                   <p style="margin: 0 0 0.5rem; color: #1a1a1a; font-weight: 500;">{{ company_name }}</p>
                                   <p style="margin: 0; color: #64748b; font-size: 0.9rem; line-height: 1.5;">
@@ -38,7 +38,7 @@
                                   </p>
                                 </div>
                                 <p style="margin: 0 0 1rem; color: #64748b; font-size: 0.9rem;">
-                                    Assistance : <a href="mailto:{{ support_email }}"
+                                    Support: <a href="mailto:{{ support_email }}"
                                               style="color: #00D4FF; text-decoration: none; font-weight: 500;">
                                         {{ support_email }}
                                     </a>

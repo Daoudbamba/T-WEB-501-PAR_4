@@ -17,3 +17,7 @@ class UnAuthorized(AuthenticationException):
 
 class InvalidOldPassword(AuthenticationException):
     default_message = "Old password is invalid"
+
+
+class InvalidPasswordForgotToken(AuthenticationException):
+    default_message = "Invalid api_token"

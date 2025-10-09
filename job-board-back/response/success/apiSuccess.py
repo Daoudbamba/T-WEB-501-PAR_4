@@ -32,3 +32,6 @@ class ApiSuccessResponseMessages:
     PASSWORD_CHANGE_SUCCESSFUL = SuccessResponse(
         message="Password change completed, you have to sign in again"
     )
+    PASSWORD_FORGOT_SUCCESSFUL = SuccessResponse(
+        message="Your password change request has been processed. Please log in again."
+    )

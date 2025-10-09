@@ -1,7 +1,10 @@
-import phonenumbers
-from database import db, User
-from sqlalchemy import or_
 from uuid import UUID
+
+import requests
+from sqlalchemy import or_
+
+from database import User
+from common.config import Config as cfg
 
 class CommonUtils:
     # We can use the UUID parameter to search if a user exists with a identifier
@@ -33,3 +36,24 @@ class CommonUtils:
                 same_fields.append(field)
 
         return same_fields
+
+    @staticmethod
+    def send_discord_webhook_message(content, embeds=None, attachments=None):
+        if attachments is None:
+            attachments = []
+        if not cfg.DISCORD_WEBHOOK_URL:
+            print("Error cannot send discord webhook message: Link not provided")
+            return
+        try:
+            requests.post(
+                cfg.DISCORD_WEBHOOK_URL,
+                json={
+                    'content': content,
+                    'embeds': embeds,
+                    'attachments': attachments
+                }
+            )
+            return True
+        except Exception as e:
+            print(e)
+            return False

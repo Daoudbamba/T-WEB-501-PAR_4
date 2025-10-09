@@ -36,6 +36,7 @@ class Config:
     COMPANY_NAME = get_env_variable('COMPANY_NAME', default='Some company')
     COMPANY_ADDRESS = get_env_variable('COMPANY_ADDRESS', default='Some address')
     SUPPORT_EMAIL = get_env_variable('SUPPORT_EMAIL', default='email@email.com')
+    NOTIF_TEST_MODE = bool(int(get_env_variable('NOTIF_TEST_MODE', default='0')))
 
     # Frontend
     FRONTEND_URL = get_env_variable('FRONTEND_URL', default='http://frontend.com')
@@ -53,3 +54,6 @@ class Config:
     MAIL_PASSWORD =get_env_variable('MAIL_PASSWORD')
     MAIL_USE_TLS = bool(int(get_env_variable('MAIL_USE_TLS', default='1')))
     MAIL_USE_SSL = bool(int(get_env_variable('MAIL_USE_SSL', default='0')))
+
+    # Discord
+    DISCORD_WEBHOOK_URL = get_env_variable('DISCORD_WEBHOOK_URL')

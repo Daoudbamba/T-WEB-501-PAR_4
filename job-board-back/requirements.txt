@@ -9,3 +9,4 @@ SQLAlchemy-serializer==1.4.22
 pymysql==1.1.2
 flask_mail==0.10.0
 python-dateutil==2.9.0.post0
+requests==2.32.5

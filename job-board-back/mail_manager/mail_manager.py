@@ -4,6 +4,7 @@ from dateutil.tz import tzlocal
 from flask import render_template
 from flask_mail import Mail, Message
 
+from common.commonUtils import CommonUtils
 from common.config import Config as cfg
 
 mail = Mail()
@@ -30,9 +31,14 @@ def get_template_body(template_path, template_vars):
     return render_template(template_path, **template_vars)
 
 def send_password_change_mail(recipients):
-    body = get_template_body("password_change", {})
-    subject = "Mot de passe changé avec succès"
-    return send_mail(recipients=recipients, subject=subject, body=body)
+    if cfg.NOTIF_TEST_MODE:
+        return CommonUtils.send_discord_webhook_message(
+            f"Password change for {' '.join(recipients)} with success",
+        )
+    else:
+        body = get_template_body("password_change", {})
+        subject = "Password successfully changed"
+        return send_mail(recipients=recipients, subject=subject, body=body)
 
 def get_global_variables() -> dict:
     date_now = datetime.now(tzlocal())
