@@ -4,9 +4,9 @@ from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
 from werkzeug.security import generate_password_hash
 
-from common.commonUtils import CommonUtils
+from common.common_utils import CommonUtils
 from common.config import Config as cfg
-from common.regexUtils import RegexUtils
+from common.regex_utils import RegexUtils
 from extensions import make_response
 from response.exceptions import notFound as NotFoundException
 from response.exceptions import validation as ValidationException

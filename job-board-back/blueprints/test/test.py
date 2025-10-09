@@ -3,7 +3,7 @@ from uuid import UUID
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
-from common.commonUtils import CommonUtils
+from common.common_utils import CommonUtils
 from common.config import Config as cfg
 from mail_manager.mail_manager import get_template_body, send_password_change_mail
 

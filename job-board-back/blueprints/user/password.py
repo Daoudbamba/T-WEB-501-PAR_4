@@ -6,9 +6,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from blueprints.auth.logout import logout_logic
 from database import db, ExpiredToken, TokenType
-from common.commonUtils import CommonUtils
+from common.common_utils import CommonUtils
 from common.config import Config as cfg
-from common.regexUtils import RegexUtils
+from common.regex_utils import RegexUtils
 from mail_manager.mail_manager import send_password_change_mail, send_password_reset_mail
 from response.exceptions import validation as ValidationException
 from response.exceptions import notFound as NotFoundException

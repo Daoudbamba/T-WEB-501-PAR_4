@@ -56,7 +56,7 @@ class User(db.Model, SerializerMixin):
         return f'<User {self.first_name}>'
 
 
-class Company(db.Model):
+class Company(db.Model, SerializerMixin):
     __tablename__ = 'companies'
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
@@ -69,14 +69,14 @@ class Company(db.Model):
     def __repr__(self):
         return f'<Company {self.name}>'
 
-class Category(db.Model):
+class Category(db.Model, SerializerMixin):
     __tablename__ = 'categories'
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     name = db.Column(db.String(cfg.CATEGORY_NAME_LENGTH), nullable=False)
 
 
-class JobOffer(db.Model):
+class JobOffer(db.Model, SerializerMixin):
     __tablename__ = 'job_offers'
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
@@ -98,7 +98,7 @@ class JobOffer(db.Model):
         nullable=False
     )
 
-class Application(db.Model):
+class Application(db.Model, SerializerMixin):
     __tablename__ = 'applications'
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
@@ -117,7 +117,7 @@ class Application(db.Model):
     status = db.Column(db.Enum(ApplicationStatus), nullable=False)
     applied_at = db.Column(db.DateTime(timezone=True), server_default=func.now())
 
-class ExpiredToken(db.Model):
+class ExpiredToken(db.Model, SerializerMixin):
     __tablename__ = 'expired_tokens'
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)

@@ -1,9 +1,9 @@
 from flask import Blueprint, request
 from werkzeug.security import generate_password_hash
 
-from common.commonUtils import CommonUtils
+from common.common_utils import CommonUtils
 from common.config import Config as cfg
-from common.regexUtils import RegexUtils
+from common.regex_utils import RegexUtils
 from database import db, User
 from response.exceptions import validation as ValidationException
 from response.exceptions import conflict as ConflictException

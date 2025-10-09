@@ -4,7 +4,7 @@ from dateutil.tz import tzlocal
 from flask import render_template
 from flask_mail import Mail, Message
 
-from common.commonUtils import CommonUtils
+from common.common_utils import CommonUtils
 from common.config import Config as cfg
 
 mail = Mail()

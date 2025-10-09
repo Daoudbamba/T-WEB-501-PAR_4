@@ -4,7 +4,7 @@ from uuid import UUID
 from flask import request
 from flask_jwt_extended import get_jwt
 
-from common.commonUtils import CommonUtils
+from common.common_utils import CommonUtils
 from extensions import make_response
 
 

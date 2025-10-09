@@ -2,7 +2,7 @@ from flask import Blueprint, request
 from flask_jwt_extended import create_access_token, set_access_cookies
 from werkzeug.security import check_password_hash
 
-from common.commonUtils import CommonUtils
+from common.common_utils import CommonUtils
 from common.config import Config as cfg
 from response.exceptions import validation as ValidationException
 from response.exceptions import authentication as AuthenticationException

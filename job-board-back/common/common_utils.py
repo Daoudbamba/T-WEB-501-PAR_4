@@ -3,7 +3,7 @@ from uuid import UUID
 import requests
 from sqlalchemy import or_
 
-from database import User, ExpiredToken
+from database import User, ExpiredToken, Company, Category
 from common.config import Config as cfg
 
 class CommonUtils:
@@ -27,6 +27,14 @@ class CommonUtils:
     @staticmethod
     def find_expired_token(token: str):
         return ExpiredToken.query.filter(ExpiredToken.token == token).first()
+
+    @staticmethod
+    def find_company(id : int):
+        return Company.query.get(id)
+
+    @staticmethod
+    def find_category(id: int):
+        return Category.query.get(id)
 
     @staticmethod
     def check_if_no_change_made(all_fields, new_data, old_data, fields_not_to_check=None):
