@@ -48,3 +48,12 @@ class InvalidBoolean(ValidationException):
 
 class PasswordChangeSameError(ValidationException):
     default_message = "New and old password cannot be the same"
+
+class InvalidPersonalInfo(ValidationException):
+    default_message = "Invalid values on personal info"
+
+class InvalidCoverLetter(ValidationException):
+    default_message = "Invalid cover letter link"
+
+class InvalidResume(ValidationException):
+    default_message = "Invalid resume link"

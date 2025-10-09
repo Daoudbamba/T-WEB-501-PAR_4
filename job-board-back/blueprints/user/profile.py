@@ -16,7 +16,7 @@ from response.success.apiSuccess import ApiSuccessResponseMessages
 
 profile_bp = Blueprint('profile_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/profile')
 
-user_profile_fields = ['email', 'phone', 'first_name', 'last_name', 'bio', 'address']
+user_profile_fields = ['email', 'phone', 'first_name', 'last_name', 'bio', 'address', 'resume']
 user_profile_fields_not_to_check = ['bio', 'address']
 
 
@@ -53,6 +53,7 @@ def update_profile_logic(fields_data, data, selected_user_uuid, is_admin_request
     last_name = data.get('last_name')
     password = data.get('password') if is_admin_request else None
     is_admin = data.get('is_admin') if is_admin_request else None
+    resume = data.get('resume')
     current_user_uuid = current_user.id
     bio = data.get('bio')
     address = data.get('address')
@@ -94,6 +95,11 @@ def update_profile_logic(fields_data, data, selected_user_uuid, is_admin_request
         if not RegexUtils.is_phone_valid(phone):
             raise ValidationException.PhoneFormatError()
         current_user.phone = phone
+
+    if resume:
+        if not RegexUtils.is_url_valid(resume):
+            raise ValidationException.InvalidResume()
+        current_user.resume = resume
 
     if is_admin is not None:
         if type(is_admin) is not bool:

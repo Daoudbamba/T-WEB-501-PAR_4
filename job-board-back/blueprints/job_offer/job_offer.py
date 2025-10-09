@@ -42,6 +42,7 @@ def get_job_offer():
         pagination.total,
         results,
     )
+
 @job_offer_bp.route('/<int:id>')
 def get_job_offer_detail(id):
     job_offer = JobOffer.query.filter(JobOffer.status == JobOfferStatus.ACTIVE, JobOffer.id == id).first()

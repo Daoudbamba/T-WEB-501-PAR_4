@@ -10,3 +10,6 @@ class EmailAlreadyExists(ConflictException):
     
 class PhoneAlreadyExists(ConflictException):
     default_message = "Phone already used"
+
+class UserAlreadyApplied(ConflictException):
+    default_message = "You have already applied for this job"

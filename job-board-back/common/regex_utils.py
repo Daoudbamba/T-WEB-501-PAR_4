@@ -17,6 +17,7 @@ r"^(?=.{{{min_name_length},{max_name_length}}}$)[a-zA-ZÀ-ÖØ-öø-ÿ-]+(?:[ ']
     min_name_length=cfg.MIN_NAME_LENGTH,
     max_name_length=cfg.MAX_NAME_LENGTH
 ))
+url_regex = r'https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&\/=]*)'
 
 class RegexUtils:
     @staticmethod
@@ -41,6 +42,35 @@ class RegexUtils:
     @staticmethod
     def is_name_valid(name):
         return re.match(name_regex, name)
+
+    @staticmethod
+    def is_url_valid(url):
+        return re.match(url_regex, url)
+
+    @staticmethod
+    def is_personal_info_valid(personal_info):
+        sample = {
+            'first_name': '',
+            'last_name': '',
+            'address': '',
+            'phone': '',
+            'email': '',
+        }
+        sample_values = list(sample.values())
+
+        if not type(personal_info) is dict:
+            return False
+
+        if len(sample.keys()) != len(personal_info.keys()):
+            return False
+
+        if not all(key in sample.keys() for key in personal_info.keys()):
+            return False
+
+        if not all(isinstance(value, type(sample_values[i])) for i, value in enumerate(personal_info.values())):
+            return False
+
+        return True
 
     @staticmethod
     def is_int(value):

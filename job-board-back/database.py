@@ -51,6 +51,12 @@ class User(db.Model, SerializerMixin):
     is_admin = db.Column(db.Boolean, nullable=False, default=False)
     bio = db.Column(db.Text)
     address = db.Column(db.String(cfg.ADDRESS_LENGTH), nullable=True)
+    resume = db.Column(db.String(cfg.LINK_LENGTH), nullable=False)
+    company_id = db.Column(
+        db.Integer,
+        db.ForeignKey('companies.id', onupdate="RESTRICT", ondelete="RESTRICT"),
+        nullable=True
+    )
 
     def __repr__(self):
         return f'<User {self.first_name}>'
@@ -107,15 +113,16 @@ class Application(db.Model, SerializerMixin):
         db.ForeignKey("users.id", onupdate="RESTRICT", ondelete="RESTRICT"),
         nullable=True
     )
-    cover_letter = db.Column(db.Text, nullable=False)
+    cover_letter = db.Column(db.Text, nullable=True)
     job_offer_id = db.Column(
         db.Integer,
         db.ForeignKey("job_offers.id", onupdate="RESTRICT", ondelete="RESTRICT"),
         nullable=False
     )
     resume = db.Column(db.String(cfg.LINK_LENGTH), nullable=False)
-    status = db.Column(db.Enum(ApplicationStatus), nullable=False)
+    status = db.Column(db.Enum(ApplicationStatus), default=ApplicationStatus.PENDING,nullable=False)
     applied_at = db.Column(db.DateTime(timezone=True), server_default=func.now())
+    personal_info = db.Column(db.JSON, nullable=False)
 
 class ExpiredToken(db.Model, SerializerMixin):
     __tablename__ = 'expired_tokens'

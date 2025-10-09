@@ -3,7 +3,7 @@ from uuid import UUID
 import requests
 from sqlalchemy import or_
 
-from database import User, ExpiredToken, Company, Category, JobOffer
+from database import User, ExpiredToken, Company, Category, JobOffer, Application
 from common.config import Config as cfg
 
 class CommonUtils:
@@ -39,6 +39,11 @@ class CommonUtils:
     @staticmethod
     def find_job_offer(id: int):
         return JobOffer.query.get(id)
+
+    @staticmethod
+    def check_if_user_already_applied(job_offer_id: int, user_id: UUID):
+        return (Application.query.filter(Application.job_offer_id == job_offer_id)
+                .where(User.id == user_id).first())
 
     @staticmethod
     def check_if_no_change_made(all_fields, new_data, old_data, fields_not_to_check=None):

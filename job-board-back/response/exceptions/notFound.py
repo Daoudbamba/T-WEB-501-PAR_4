@@ -11,3 +11,6 @@ class UserNotFound(NotFoundException):
 
 class JobOfferNotFound(NotFoundException):
     default_message = "Job offer not found"
+
+class CompanyNotFound(NotFoundException):
+    default_message = "Company not found"

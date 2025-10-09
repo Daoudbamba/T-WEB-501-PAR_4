@@ -38,3 +38,6 @@ class ApiSuccessResponseMessages:
     PASSWORD_RESET_SUCCESSFUL = SuccessResponse(
         message="Your password reset request has been processed. Please log in again."
     )
+    APPLICATION_SENT_SUCCESSFUL = SuccessResponse(
+        message="Job Application sent successfully"
+    )
