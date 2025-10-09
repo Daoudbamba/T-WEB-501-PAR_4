@@ -14,3 +14,6 @@ class InvalidEmail(AuthenticationException):
 
 class UnAuthorized(AuthenticationException):
     default_message = "Unauthorized access, please log in"
+
+class InvalidOldPassword(AuthenticationException):
+    default_message = "Old password is invalid"

@@ -1,14 +1,30 @@
 import uuid
-import json
-from datetime import datetime
+from enum import Enum, auto
+
 
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.sql import func
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.ext.declarative import DeclarativeMeta
 from sqlalchemy_serializer import SerializerMixin
+from common.config import Config as cfg
 
+
+class ContractType(Enum):
+    PERMANENT = auto()
+    FIXED_TERM = auto()
+    INTERNSHIP = auto()
+    FREELANCE = auto()
+
+class JobOfferStatus(Enum):
+    ACTIVE = auto()
+    EXPIRED = auto()
+    SUSPENDED = auto()
+
+class ApplicationStatus(Enum):
+    PENDING = auto()
+    ACCEPTED = auto()
+    REJECTED = auto()
 
 class Base(DeclarativeBase):
     pass
@@ -21,14 +37,78 @@ class User(db.Model, SerializerMixin):
     __tablename__ = 'users'
 
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True, nullable=False)
-    first_name = db.Column(db.String(100), nullable=False)
-    last_name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(80), unique=True, nullable=False)
+    first_name = db.Column(db.String(cfg.MAX_NAME_LENGTH), nullable=False)
+    last_name = db.Column(db.String(cfg.MAX_NAME_LENGTH), nullable=False)
+    email = db.Column(db.String(cfg.MAIL_LENGTH), unique=True, nullable=False)
     password = db.Column(db.String(256), nullable=False)
     phone = db.Column(db.String(20), unique=True, nullable=False)
     created_at = db.Column(db.DateTime(timezone=True), server_default=func.now())
+    modified_at = db.Column(db.DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
     is_admin = db.Column(db.Boolean, nullable=False, default=False)
     bio = db.Column(db.Text)
+    address = db.Column(db.String(cfg.ADDRESS_LENGTH), nullable=True)
 
     def __repr__(self):
         return f'<User {self.first_name}>'
+
+
+class Company(db.Model):
+    __tablename__ = 'companies'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    name = db.Column(db.String(cfg.COMPANY_NAME_LENGTH), nullable=False)
+    address = db.Column(db.String(cfg.LINK_LENGTH), nullable=False)
+    website = db.Column(db.String(cfg.LINK_LENGTH), nullable=True)
+    logo = db.Column(db.String(cfg.LINK_LENGTH), nullable=True)
+    description = db.Column(db.Text)
+
+    def __repr__(self):
+        return f'<Company {self.name}>'
+
+class Category(db.Model):
+    __tablename__ = 'categories'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    name = db.Column(db.String(cfg.CATEGORY_NAME_LENGTH), nullable=False)
+
+
+class JobOffer(db.Model):
+    __tablename__ = 'job_offers'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    title = db.Column(db.String(cfg.JOB_OFFER_TITLE_LENGTH), nullable=False)
+    description = db.Column(db.Text)
+    salary = db.Column(db.Float, nullable=True)
+    location = db.Column(db.String(cfg.LOCATION_LENGTH), nullable=False)
+    contract_type = db.Column(db.Enum(ContractType), nullable=False)
+    published_at = db.Column(db.DateTime(timezone=True), server_default=func.now())
+    status = db.Column(db.Enum(JobOfferStatus), nullable=False)
+    category_id = db.Column(
+        db.Integer,
+        db.ForeignKey('categories.id', onupdate="RESTRICT", ondelete="RESTRICT"),
+        nullable=False
+    )
+    company_id = db.Column(
+        db.Integer,
+        db.ForeignKey('companies.id', onupdate="RESTRICT", ondelete="RESTRICT"),
+        nullable=False
+    )
+
+class Application(db.Model):
+    __tablename__ = 'applications'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    candidate_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey("users.id", onupdate="RESTRICT", ondelete="RESTRICT"),
+        nullable=True
+    )
+    cover_letter = db.Column(db.Text, nullable=False)
+    job_offer_id = db.Column(
+        db.Integer,
+        db.ForeignKey("job_offers.id", onupdate="RESTRICT", ondelete="RESTRICT"),
+        nullable=False
+    )
+    resume = db.Column(db.String(cfg.LINK_LENGTH), nullable=False)
+    status = db.Column(db.Enum(ApplicationStatus), nullable=False)
+    applied_at = db.Column(db.DateTime(timezone=True), server_default=func.now())

@@ -6,3 +6,6 @@ Flask-Migrate==4.1.0
 Flask_JWT_Extended==4.7.1
 phonenumbers==9.0.15
 SQLAlchemy-serializer==1.4.22
+pymysql==1.1.2
+flask_mail==0.10.0
+python-dateutil==2.9.0.post0

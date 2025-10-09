@@ -1,7 +1,11 @@
+from uuid import UUID
+
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
+from common.commonUtils import CommonUtils
 from common.config import Config as cfg
+from mail_manager.mail_manager import get_template_body, send_password_change_mail
 
 test_route_bp = Blueprint('test_route_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}')
 
@@ -27,4 +31,7 @@ def protected():
     print(request.headers)
     print(request.data)
     current_user = request.current_user
+    print(CommonUtils.find_user("chris@snowsky-dev.com", UUID(current_user)))
+    send_password_change_mail(["chris@snowsky-dev.com"])
+
     return jsonify({'message': 'Protected route accessed by ' + current_user})

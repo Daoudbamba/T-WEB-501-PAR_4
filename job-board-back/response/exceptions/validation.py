@@ -21,3 +21,30 @@ class PhoneFormatError(ValidationException):
 
 class NameFormatError(ValidationException):
     default_message = "Invalid name"
+
+
+class SomeFieldDidNotChange(ValidationException):
+    def __init__(self, fields):
+        self.fields = fields
+
+    def to_response(self):
+
+        # Format the fields, replacing underscores with spaces
+        formatted_fields = [field.replace("_", " ") for field in self.fields]
+
+        self.message = "No change made for some fields: " + ", ".join(formatted_fields)
+
+        return super().to_response()
+
+
+class InvalidBoolean(ValidationException):
+    def __init__(self, field):
+        self.field = field
+
+    def to_response(self):
+        self.message = "This field should be a Boolean : " + self.field
+
+        return super().to_response()
+
+class PasswordChangeSameError(ValidationException):
+    default_message = "New and old password cannot be the same"

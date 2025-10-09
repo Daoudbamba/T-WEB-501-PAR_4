@@ -9,8 +9,8 @@ from werkzeug.exceptions import UnsupportedMediaType, MethodNotAllowed, NotFound
 
 from database import db
 
-
 from common.config import Config as cfg
+from mail_manager.mail_manager import mail
 from extensions import get_app_current_user, make_response
 from response.exceptions.apiException import ApiBaseException
 from response.exceptions import authentication as AuthenticationException
@@ -37,8 +37,9 @@ def create_app():
         blueprint_dir='blueprints',
         verbose=True
     )
-
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///jobboard.db"
+    # Localhost in Docker enviromment reference to flask container himself no db container
+    #app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///jobboard.db"
+    app.config['SQLALCHEMY_DATABASE_URI'] = f"mysql+pymysql://{cfg.MY_SQL['MYSQL_USER']}:{cfg.MY_SQL['MYSQL_PASSWORD']}@localhost/{cfg.MY_SQL['MYSQL_DATABASE']}"
     app.config['SERVER_NAME'] = cfg.SERVER_NAME
 
     db.init_app(app)
@@ -51,7 +52,15 @@ def create_app():
     app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(seconds=cfg.TIME_LIMIT_EXPIRATION_ACCESS_TOKEN)
     app.config['JWT_SECRET_KEY'] = cfg.JWT_SECRET_KEY
 
+    app.config['MAIL_SERVER'] = cfg.MAIL_SERVER
+    app.config['MAIL_PORT'] = cfg.MAIL_PORT
+    app.config['MAIL_USERNAME'] = cfg.MAIL_USERNAME
+    app.config['MAIL_PASSWORD'] = cfg.MAIL_PASSWORD
+    app.config['MAIL_USE_TLS'] = cfg.MAIL_USE_TLS
+    app.config['MAIL_USE_SSL'] = cfg.MAIL_USE_SSL
+
     jwt = JWTManager(app)
+    mail.init_app(app)
 
     with app.app_context():
         db.create_all()

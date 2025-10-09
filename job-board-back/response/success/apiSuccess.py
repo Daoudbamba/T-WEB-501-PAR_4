@@ -26,3 +26,9 @@ class ApiSuccessResponseMessages:
     LOGOUT_COMPLETE = SuccessResponse(
         message="Successfully logged out.",
     )
+    PROFILE_UPDATED_SUCCESSFUL = SuccessResponse(
+        message="Profile updated successfully"
+    )
+    PASSWORD_CHANGE_SUCCESSFUL = SuccessResponse(
+        message="Password change completed, you have to sign in again"
+    )

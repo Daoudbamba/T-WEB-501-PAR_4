@@ -11,5 +11,4 @@ logout_bp = Blueprint('logout_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}
 def logout():
     response = ApiSuccessResponseMessages.LOGOUT_COMPLETE.to_response()
     unset_jwt_cookies(response=response)
-    print(response)
     return response

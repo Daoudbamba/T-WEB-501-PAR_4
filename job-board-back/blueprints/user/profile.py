@@ -2,16 +2,25 @@ from uuid import UUID
 
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
+from werkzeug.security import generate_password_hash
 
 from common.commonUtils import CommonUtils
 from common.config import Config as cfg
+from common.regexUtils import RegexUtils
 from extensions import make_response
 from response.exceptions import notFound as NotFoundException
 from response.exceptions import validation as ValidationException
+from response.exceptions import conflict as ConflictException
+from database import db
+from response.success.apiSuccess import ApiSuccessResponseMessages
 
-profile_bp = Blueprint('profile_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}')
+profile_bp = Blueprint('profile_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/profile')
 
-@profile_bp.route('/profile')
+user_profile_fields = ['email', 'phone', 'first_name', 'last_name', 'bio', 'address']
+user_profile_fields_not_to_check = ['bio', 'address']
+
+
+@profile_bp.route('')
 @jwt_required()
 def get_profile():
     user = CommonUtils.find_user_by_uuid(UUID(request.current_user))
@@ -25,12 +34,100 @@ def get_profile():
 
     return make_response(user)
 
-@profile_bp.route('/profile')
+
+def update_profile_logic(fields_data, data, selected_user_uuid, is_admin_request=False):
+    all_fields = fields_data['all']
+    fields_not_to_check = fields_data.get('not_to_check', [])
+
+    if not any(field in data for field in all_fields):
+        raise ValidationException.MissingFields()
+
+    current_user = CommonUtils.find_user_by_uuid(UUID(selected_user_uuid))
+
+    if not current_user:
+        raise NotFoundException.UserNotFound()
+
+    phone = data.get('phone')
+    email = data.get('email')
+    first_name = data.get('first_name')
+    last_name = data.get('last_name')
+    password = data.get('password') if is_admin_request else None
+    is_admin = data.get('is_admin') if is_admin_request else None
+    current_user_uuid = current_user.id
+    bio = data.get('bio')
+    address = data.get('address')
+
+    same_fields = CommonUtils.check_if_no_change_made(all_fields, data, current_user.to_dict(), fields_not_to_check)
+
+    if same_fields:
+        raise ValidationException.SomeFieldDidNotChange(same_fields)
+
+    if email:
+        if CommonUtils.find_user(email, current_user_uuid):
+            raise ConflictException.EmailAlreadyExists()
+
+    if phone:
+        if CommonUtils.find_user(phone, current_user_uuid):
+            raise ConflictException.PhoneAlreadyExists()
+
+    if first_name:
+        if not RegexUtils.is_name_valid(first_name):
+            raise ValidationException.NameFormatError()
+        current_user.first_name = first_name
+
+    if last_name:
+        if not RegexUtils.is_name_valid(last_name):
+            raise ValidationException.NameFormatError()
+        current_user.last_name = last_name
+
+    if password:
+        if not RegexUtils.is_password_valid(password):
+            raise ValidationException.PasswordFormatError()
+        current_user.password = generate_password_hash(password)
+
+    if email:
+        if not RegexUtils.is_email_valid(email):
+            raise ValidationException.EmailFormatError()
+        current_user.email = email
+
+    if phone:
+        if not RegexUtils.is_phone_valid(phone):
+            raise ValidationException.PhoneFormatError()
+        current_user.phone = phone
+
+    if is_admin is not None:
+        if type(is_admin) is not bool:
+            raise ValidationException.InvalidBoolean('is_admin')
+        current_user.is_admin = is_admin
+
+    if bio:
+        current_user.bio = bio
+
+    if address:
+        current_user.address = address
+
+    db.session.commit()
+
+    return {
+        'message': ApiSuccessResponseMessages.PROFILE_UPDATED_SUCCESSFUL.message,
+    }, ApiSuccessResponseMessages.PROFILE_UPDATED_SUCCESSFUL.status_code
+
+
+@profile_bp.route('', methods=['PUT'])
 @jwt_required()
 def update_profile():
+    current_user = request.current_user
     data = request.json
-    required_fields = ['email', 'phone', 'first_name', 'last_name', 'bio']
 
-    if not all(key in data for key in required_fields):
-        raise ValidationException.MissingFields()
+    result, status_code = update_profile_logic(
+        {
+            'all': user_profile_fields,
+            'not_to_check': user_profile_fields_not_to_check,
+        },
+        data,
+        current_user
+    )
+    return make_response(result, status_code)
+
+
 

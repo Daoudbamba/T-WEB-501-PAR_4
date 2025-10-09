@@ -1,0 +1,49 @@
+from datetime import datetime
+from dateutil.tz import tzlocal
+
+from flask import render_template
+from flask_mail import Mail, Message
+
+from common.config import Config as cfg
+
+mail = Mail()
+
+def send_mail(recipients, subject, body) -> bool:
+    try:
+        msg = Message(
+            sender=cfg.MAIL_USERNAME,
+            subject=subject,
+            html=body,
+            recipients=recipients
+        )
+        mail.send(msg)
+    except Exception as error:
+        print(error)
+        return False
+
+    return True
+
+def get_template_body(template_path, template_vars):
+    template_path = 'email/{}.html'.format(template_path)
+    template_vars['base_template_path'] = cfg.BASE_EMAIL_TEMPLATE_PATH
+    template_vars |= get_global_variables()
+    return render_template(template_path, **template_vars)
+
+def send_password_change_mail(recipients):
+    body = get_template_body("password_change", {})
+    subject = "Mot de passe changé avec succès"
+    return send_mail(recipients=recipients, subject=subject, body=body)
+
+def get_global_variables() -> dict:
+    date_now = datetime.now(tzlocal())
+
+    date_format = "%d-%m-%Y UTC%z"
+    hour_format = "%H:%M"
+
+    return {
+        'company_name': cfg.COMPANY_NAME,
+        'company_address': cfg.COMPANY_ADDRESS,
+        'support_email': cfg.SUPPORT_EMAIL,
+        'date': date_now.strftime(date_format)[:-2], # Remove two last zero of UTC to look like UTC+XX
+        'time': date_now.strftime(hour_format),
+    }
