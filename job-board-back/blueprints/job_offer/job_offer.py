@@ -43,8 +43,8 @@ def get_job_offer():
         results,
     )
 
-@job_offer_bp.route('/<int:id>')
-def get_job_offer_detail(id):
+
+def get_job_offer_detail_logic(id: int):
     job_offer = JobOffer.query.filter(JobOffer.status == JobOfferStatus.ACTIVE, JobOffer.id == id).first()
 
     if not job_offer:
@@ -60,5 +60,11 @@ def get_job_offer_detail(id):
     del job_offer['category_id']
     del job_offer['company']['address']
     del job_offer['company']['description']
+
+    return job_offer
+
+@job_offer_bp.route('/<int:id>')
+def get_job_offer_detail(id):
+    job_offer = get_job_offer_detail_logic(id)
 
     return make_response(job_offer)

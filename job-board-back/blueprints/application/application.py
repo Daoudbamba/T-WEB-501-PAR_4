@@ -1,12 +1,14 @@
 from uuid import UUID
 
 from flask import Blueprint, request
+from flask_jwt_extended import jwt_required
 
+from blueprints.job_offer.job_offer import get_job_offer_detail_logic
 from common.common_utils import CommonUtils
 from common.config import Config as cfg
 from common.regex_utils import RegexUtils
-from database import Application, db, User
-from extensions import is_authenticated_by_jwt
+from database import Application, db, User, ApplicationStatus, JobOfferStatus
+from extensions import make_pagination_response, make_response
 from mail_manager.mail_manager import send_application_sent_mail
 from response.exceptions import validation as ValidationException
 from response.exceptions import notFound as NotFoundException
@@ -14,13 +16,13 @@ from response.exceptions import conflict as ConflictException
 from response.success.apiSuccess import ApiSuccessResponseMessages
 
 
-application_bp = Blueprint('application_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/application')
+application_bp = Blueprint('application_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}')
 
-@application_bp.route('', methods=['POST'])
+@application_bp.route('/application', methods=['POST'])
 def apply_to_job():
     data = request.json
     required_fields = ['job_offer_id']
-    user_uuid = is_authenticated_by_jwt()
+    user_uuid = request.current_user
     personal_info = None
     resume = None
     current_user = None
@@ -96,3 +98,67 @@ def apply_to_job():
     send_application_sent_mail([personal_info['email']], job_offer.title, company.name)
 
     return ApiSuccessResponseMessages.APPLICATION_SENT_SUCCESSFUL.to_response()
+
+
+@application_bp.route('/user/application', methods=['GET'])
+@jwt_required()
+def get_user_application():
+    page = request.args.get('page', default=1, type=int)
+    limit = request.args.get('limit', default=10, type=int)
+    status = request.args.get('status', type=ApplicationStatus)
+
+    user_uuid = request.current_user
+
+    query = db.select(
+        Application
+    ).order_by(Application.applied_at.desc()).where(Application.candidate_id == UUID(user_uuid))
+
+    if status:
+        query = query.filter(Application.status == status)
+
+    pagination = db.paginate(
+        query,
+        page=page,
+        per_page=limit
+    )
+    results = [item.to_dict() for item in pagination.items]
+
+    for item in results:
+        item['status'] = ApplicationStatus(item['status']).name.title()
+        item['job_offer'] = get_job_offer_detail_logic(item['job_offer_id'])
+
+        del item['candidate_id']
+        del item['job_offer_id']
+        del item['job_offer']['description']
+        del item['job_offer']['status']
+        del item['cover_letter']
+        del item['resume']
+        del item['personal_info']
+
+    return make_pagination_response(
+        pagination.page,
+        pagination.per_page,
+        pagination.total,
+        results,
+    )
+
+@application_bp.route('/user/application/<int:id>', methods=['GET'])
+@jwt_required()
+def get_user_application_detail(id):
+    user_uuid = request.current_user
+    user_application = Application.query.filter(Application.id == id, Application.candidate_id == UUID(user_uuid)).first()
+
+    if not user_application:
+        raise NotFoundException.ApplicationNotFound()
+
+    user_application = user_application.to_dict()
+
+    user_application['status'] = ApplicationStatus(user_application['status']).name.title()
+    user_application['job_offer'] = get_job_offer_detail_logic(user_application['job_offer_id'])
+
+    del user_application['candidate_id']
+    del user_application['job_offer_id']
+    del user_application['job_offer']['description']
+    del user_application['job_offer']['status']
+
+    return make_response(user_application)
