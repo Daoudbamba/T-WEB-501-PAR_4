@@ -26,6 +26,10 @@ class ApplicationStatus(Enum):
     ACCEPTED = auto()
     REJECTED = auto()
 
+class TokenType(Enum):
+    PASSWORD_RESET = auto()
+
+
 class Base(DeclarativeBase):
     pass
 
@@ -112,3 +116,16 @@ class Application(db.Model):
     resume = db.Column(db.String(cfg.LINK_LENGTH), nullable=False)
     status = db.Column(db.Enum(ApplicationStatus), nullable=False)
     applied_at = db.Column(db.DateTime(timezone=True), server_default=func.now())
+
+class ExpiredToken(db.Model):
+    __tablename__ = 'expired_tokens'
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    token = db.Column(db.String(256), nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), server_default=func.now())
+    type = db.Column(db.Enum(TokenType), nullable=False)
+    user_id = db.Column(
+        UUID(as_uuid=True),
+        db.ForeignKey("users.id", onupdate="RESTRICT", ondelete="RESTRICT"),
+        nullable=False
+    )

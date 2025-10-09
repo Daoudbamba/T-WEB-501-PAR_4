@@ -5,17 +5,17 @@ from flask_jwt_extended import jwt_required
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from blueprints.auth.logout import logout_logic
-from database import db
+from database import db, ExpiredToken, TokenType
 from common.commonUtils import CommonUtils
 from common.config import Config as cfg
 from common.regexUtils import RegexUtils
-from mail_manager.mail_manager import send_password_change_mail
+from mail_manager.mail_manager import send_password_change_mail, send_password_reset_mail
 from response.exceptions import validation as ValidationException
 from response.exceptions import notFound as NotFoundException
 from response.exceptions import authentication as AuthenticationException
 
 from response.success.apiSuccess import ApiSuccessResponseMessages
-from api_token.passwordForgot import get_email_by_token
+from api_token.passwordReset import get_email_by_token, generate_password_reset_link
 
 password_bp = Blueprint('password_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/user')
 
@@ -61,8 +61,8 @@ def update_password():
     return response
 
 
-@password_bp.route("/password-forgot", methods=['POST'])
-def init_password_forgot():
+@password_bp.route("/reset-password", methods=['POST'])
+def init_password_reset():
     data = request.json
 
     # Check if all required fiels exists
@@ -75,15 +75,23 @@ def init_password_forgot():
     if not current_user:
         raise NotFoundException.UserNotFound()
 
+    reset_link = generate_password_reset_link(user_email)
+
+    send_password_reset_mail([user_email], reset_link)
+
+    return ApiSuccessResponseMessages.PASSWORD_RESET_INIT_SUCCESSFUL.to_response()
 
 
-@password_bp.route("/password-forgot/<string:token>", methods=['PUT'])
-def apply_password_forgot(token):
+@password_bp.route("/reset-password/<string:token>", methods=['PUT'])
+def apply_password_reset(token):
     data = request.json
 
     # Check if all required fiels exists
     if not all(key in data for key in ['new_password']):
         raise ValidationException.MissingFields()
+
+    if CommonUtils.find_expired_token(token):
+        raise AuthenticationException.InvalidPasswordForgotToken()
 
     new_password = data['new_password']
 
@@ -93,8 +101,24 @@ def apply_password_forgot(token):
     if not current_user:
         raise AuthenticationException.InvalidPasswordForgotToken()
 
+    if check_password_hash(current_user.password, new_password):
+        raise ValidationException.PasswordChangeSameError()
+
+    if not RegexUtils.is_password_valid(new_password):
+        raise ValidationException.PasswordFormatError()
+
     current_user.password = generate_password_hash(new_password)
+
+    expired_token = ExpiredToken(
+        token=token,
+        type=TokenType.PASSWORD_RESET,
+        user_id=current_user.id,
+    )
+
+    db.session.add(expired_token)
 
     db.session.commit()
 
-    return ApiSuccessResponseMessages.PASSWORD_FORGOT_SUCCESSFUL.to_response()
+    send_password_change_mail([current_user.email])
+
+    return ApiSuccessResponseMessages.PASSWORD_RESET_SUCCESSFUL.to_response()

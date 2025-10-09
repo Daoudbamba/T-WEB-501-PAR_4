@@ -7,10 +7,10 @@ class AuthenticationException(ApiBaseException):
 
 
 class InvalidPassword(AuthenticationException):
-    default_message = "Invalid password"
+    default_message = "Invalid email or password"
 
 class InvalidEmail(AuthenticationException):
-    default_message = "Invalid email"
+    default_message = "Invalid email or password"
 
 class UnAuthorized(AuthenticationException):
     default_message = "Unauthorized access, please log in"
@@ -18,6 +18,5 @@ class UnAuthorized(AuthenticationException):
 class InvalidOldPassword(AuthenticationException):
     default_message = "Old password is invalid"
 
-
 class InvalidPasswordForgotToken(AuthenticationException):
-    default_message = "Invalid api_token"
+    default_message = "Invalid Token"

@@ -3,7 +3,7 @@ from uuid import UUID
 import requests
 from sqlalchemy import or_
 
-from database import User
+from database import User, ExpiredToken
 from common.config import Config as cfg
 
 class CommonUtils:
@@ -23,6 +23,10 @@ class CommonUtils:
     @staticmethod
     def find_user_by_uuid(uuid : UUID):
         return User.query.get(uuid)
+
+    @staticmethod
+    def find_expired_token(token: str):
+        return ExpiredToken.query.filter(ExpiredToken.token == token).first()
 
     @staticmethod
     def check_if_no_change_made(all_fields, new_data, old_data, fields_not_to_check=None):
@@ -57,3 +61,21 @@ class CommonUtils:
         except Exception as e:
             print(e)
             return False
+
+    @staticmethod
+    def format_time(seconds: int) -> str:
+        intervals = (
+            ('day', 86400),  # 60 * 60 * 24
+            ('hour', 3600),  # 60 * 60
+            ('minute`', 60),
+            ('second', 1),
+        )
+
+        result = []
+        for name, count in intervals:
+            value = seconds // count
+            if value:
+                result.append(f"{value} {name}{'s' if value > 1 else ''}")
+                seconds %= count
+
+        return ', '.join(result) if result else '0 s'

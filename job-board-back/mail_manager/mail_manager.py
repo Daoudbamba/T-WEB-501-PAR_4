@@ -30,7 +30,7 @@ def get_template_body(template_path, template_vars):
     template_vars |= get_global_variables()
     return render_template(template_path, **template_vars)
 
-def send_password_change_mail(recipients):
+def send_password_change_mail(recipients, **kwargs):
     if cfg.NOTIF_TEST_MODE:
         return CommonUtils.send_discord_webhook_message(
             f"Password change for {' '.join(recipients)} with success",
@@ -38,6 +38,20 @@ def send_password_change_mail(recipients):
     else:
         body = get_template_body("password_change", {})
         subject = "Password successfully changed"
+        return send_mail(recipients=recipients, subject=subject, body=body)
+
+def send_password_reset_mail(recipients, link):
+    if cfg.NOTIF_TEST_MODE:
+        return CommonUtils.send_discord_webhook_message(
+            f"Password reset for {' '.join(recipients)} with link : {link}",
+        )
+    else:
+        body = get_template_body("password_reset", {
+            "reset_link": link,
+            "user_email": recipients[0],
+            "expiration_time": CommonUtils.format_time(cfg.TIME_LIMIT_PASSWORD_RESET_TOKEN)
+        })
+        subject = "Password Reset Request"
         return send_mail(recipients=recipients, subject=subject, body=body)
 
 def get_global_variables() -> dict:

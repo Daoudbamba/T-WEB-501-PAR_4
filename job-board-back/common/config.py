@@ -40,8 +40,8 @@ class Config:
 
     # Frontend
     FRONTEND_URL = get_env_variable('FRONTEND_URL', default='http://frontend.com')
-    PASSWORD_FORGOT_ROUTE = get_env_variable('PASSWORD_FORGOT_ROUTE', default='/')
-    TIME_LIMIT_PASSWORD_FORGOT_TOKEN = int(get_env_variable('TIME_LIMIT_PASSWORD_FORGOT_TOKEN', default='3600'))
+    PASSWORD_RESET_ROUTE = get_env_variable('PASSWORD_RESET_ROUTE', default='/')
+    TIME_LIMIT_PASSWORD_RESET_TOKEN = int(get_env_variable('TIME_LIMIT_PASSWORD_RESET_TOKEN', default='3600'))
 
     # MySQL
     MY_SQL = dotenv_values(".mysql.env")
@@ -54,6 +54,7 @@ class Config:
     MAIL_PASSWORD =get_env_variable('MAIL_PASSWORD')
     MAIL_USE_TLS = bool(int(get_env_variable('MAIL_USE_TLS', default='1')))
     MAIL_USE_SSL = bool(int(get_env_variable('MAIL_USE_SSL', default='0')))
+    MAIL_DEBUG = bool(int(get_env_variable('MAIL_DEBUG', default='0')))
 
     # Discord
     DISCORD_WEBHOOK_URL = get_env_variable('DISCORD_WEBHOOK_URL')

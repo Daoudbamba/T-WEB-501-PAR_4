@@ -58,6 +58,7 @@ def create_app():
     app.config['MAIL_PASSWORD'] = cfg.MAIL_PASSWORD
     app.config['MAIL_USE_TLS'] = cfg.MAIL_USE_TLS
     app.config['MAIL_USE_SSL'] = cfg.MAIL_USE_SSL
+    app.config['MAIL_DEBUG'] = cfg.MAIL_DEBUG
 
     jwt = JWTManager(app)
     mail.init_app(app)
