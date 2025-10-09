@@ -3,7 +3,8 @@ from flask import Blueprint, request
 from common.common_utils import CommonUtils
 from common.config import Config as cfg
 from database import db, JobOffer, JobOfferStatus, ContractType
-from extensions import make_pagination_response
+from extensions import make_pagination_response, make_response
+from response.exceptions import notFound as NotFoundException
 
 job_offer_bp = Blueprint('job_offer_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/job-offer')
 
@@ -41,3 +42,22 @@ def get_job_offer():
         pagination.total,
         results,
     )
+@job_offer_bp.route('/<int:id>')
+def get_job_offer_detail(id):
+    job_offer = JobOffer.query.filter(JobOffer.status == JobOfferStatus.ACTIVE, JobOffer.id == id).first()
+
+    if not job_offer:
+        raise NotFoundException.JobOfferNotFound()
+
+    job_offer = job_offer.to_dict()
+
+    job_offer['company'] = CommonUtils.find_company(job_offer['company_id']).to_dict()
+    job_offer['category'] = CommonUtils.find_category(job_offer['category_id']).to_dict()
+    job_offer['status'] = JobOfferStatus(job_offer['status']).name.title()
+
+    del job_offer['company_id']
+    del job_offer['category_id']
+    del job_offer['company']['address']
+    del job_offer['company']['description']
+
+    return make_response(job_offer)

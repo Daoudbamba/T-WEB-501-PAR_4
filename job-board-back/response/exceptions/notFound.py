@@ -8,3 +8,6 @@ class NotFoundException(ApiBaseException):
 
 class UserNotFound(NotFoundException):
     default_message = "User not found"
+
+class JobOfferNotFound(NotFoundException):
+    default_message = "Job offer not found"
