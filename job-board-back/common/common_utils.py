@@ -5,6 +5,7 @@ from sqlalchemy import or_
 
 from database import User, ExpiredToken, Company, Category, JobOffer, Application
 from common.config import Config as cfg
+from response.exceptions import notFound as NotFoundException
 
 class CommonUtils:
     # We can use the UUID parameter to search if a user exists with a identifier
@@ -44,6 +45,22 @@ class CommonUtils:
     def check_if_user_already_applied(job_offer_id: int, user_id: UUID):
         return (Application.query.filter(Application.job_offer_id == job_offer_id)
                 .where(User.id == user_id).first())
+
+    @staticmethod
+    def get_company_job_offers(company_id: int, job_offer_id: int = None):
+        company = CommonUtils.find_company(company_id)
+
+        if not company:
+            raise NotFoundException.CompanyNotFound()
+
+        query = JobOffer.query.filter(JobOffer.company_id == company.id)
+
+        if job_offer_id is not None:
+            query = query.filter(JobOffer.id == job_offer_id)
+
+        job_offers = query.all()
+
+        return job_offers
 
     @staticmethod
     def check_if_no_change_made(all_fields, new_data, old_data, fields_not_to_check=None):

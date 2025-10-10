@@ -11,23 +11,23 @@ from common.config import Config as cfg
 
 
 class ContractType(Enum):
-    PERMANENT = auto()
-    FIXED_TERM = auto()
-    INTERNSHIP = auto()
-    FREELANCE = auto()
+    PERMANENT = 0
+    FIXED_TERM = 1
+    INTERNSHIP = 2
+    FREELANCE = 3
 
 class JobOfferStatus(Enum):
-    ACTIVE = auto()
-    EXPIRED = auto()
-    SUSPENDED = auto()
+    ACTIVE = 0
+    EXPIRED = 1
+    SUSPENDED = 2
 
 class ApplicationStatus(Enum):
-    PENDING = auto()
-    ACCEPTED = auto()
-    REJECTED = auto()
+    PENDING = 0
+    ACCEPTED = 1
+    REJECTED = 2
 
 class TokenType(Enum):
-    PASSWORD_RESET = auto()
+    PASSWORD_RESET = 0
 
 
 class Base(DeclarativeBase):

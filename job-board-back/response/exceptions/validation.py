@@ -57,3 +57,6 @@ class InvalidCoverLetter(ValidationException):
 
 class InvalidResume(ValidationException):
     default_message = "Invalid resume link"
+
+class InvalidApplicationStatus(ValidationException):
+    default_message = "Invalid application status"

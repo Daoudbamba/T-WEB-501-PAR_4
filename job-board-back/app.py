@@ -1,9 +1,10 @@
 import re
-from datetime import timedelta
+from datetime import timedelta, datetime
 
+from dateutil.tz import tzlocal
 from flask import Flask, request
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager
+from flask_jwt_extended import JWTManager, get_jwt, create_access_token, get_jwt_identity, set_access_cookies
 from flask_migrate import Migrate
 from werkzeug.exceptions import UnsupportedMediaType, MethodNotAllowed, NotFound, Unauthorized
 
@@ -69,6 +70,20 @@ def create_app():
     @app.route(f'{cfg.FLASK_URL_PREFIX}/')
     def index():
         return "Hello World!"
+
+    # JWT refresh middleware
+    @app.after_request
+    def refresh_expiring_jwts(response):
+        try:
+            exp_timestamp = get_jwt()["exp"]
+            now = datetime.now(tzlocal())
+            target_timestamp = datetime.timestamp(now + timedelta(seconds=cfg.TIME_LIMIT_REFRESH_ACCESS_TOKEN))
+            if target_timestamp > exp_timestamp:
+                access_token = create_access_token(identity=get_jwt_identity())
+                set_access_cookies(response, access_token)
+            return response
+        except (RuntimeError, KeyError):
+            return response
 
     # CORS middleware
     @app.after_request

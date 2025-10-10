@@ -33,6 +33,7 @@ class Config:
     MIN_NAME_LENGTH = int(get_env_variable('MIN_NAME_LENGTH', default='1'))
     MAX_NAME_LENGTH = int(get_env_variable('MAX_NAME_LENGTH', default='100'))
     TIME_LIMIT_EXPIRATION_ACCESS_TOKEN = int(get_env_variable('TIME_LIMIT_EXPIRATION_ACCESS_TOKEN', default='3600'))
+    TIME_LIMIT_REFRESH_ACCESS_TOKEN = int(get_env_variable('TIME_LIMIT_REFRESH_ACCESS_TOKEN', default='900'))
     COMPANY_NAME = get_env_variable('COMPANY_NAME', default='Some company')
     COMPANY_ADDRESS = get_env_variable('COMPANY_ADDRESS', default='Some address')
     SUPPORT_EMAIL = get_env_variable('SUPPORT_EMAIL', default='email@email.com')
