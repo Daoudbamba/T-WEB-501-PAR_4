@@ -54,7 +54,6 @@ def get_job_offer_detail_logic(id: int):
 
     job_offer['company'] = CommonUtils.find_company(job_offer['company_id']).to_dict()
     job_offer['category'] = CommonUtils.find_category(job_offer['category_id']).to_dict()
-    job_offer['status'] = JobOfferStatus(job_offer['status']).name.title()
     job_offer['contract_type'] = ContractType(job_offer['contract_type']).name.title()
     job_offer['contract_type'] = job_offer['contract_type'].replace('_', ' ')
 
@@ -62,6 +61,7 @@ def get_job_offer_detail_logic(id: int):
     del job_offer['category_id']
     del job_offer['company']['address']
     del job_offer['company']['description']
+    del job_offer['status']
 
     return job_offer
 

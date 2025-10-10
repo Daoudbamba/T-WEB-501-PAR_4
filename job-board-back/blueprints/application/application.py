@@ -76,7 +76,7 @@ def apply_to_job():
     if not RegexUtils.is_email_valid(personal_info['email']):
         raise ValidationException.EmailFormatError()
 
-    if cover_letter and not RegexUtils.is_url_valid(cover_letter):
+    if cover_letter and type(cover_letter) != str:
         raise ValidationException.InvalidCoverLetter()
 
     if not RegexUtils.is_url_valid(resume):
