@@ -63,6 +63,12 @@ class CommonUtils:
         return job_offers
 
     @staticmethod
+    def find_candidate_application(job_offer_id: [int], id : int):
+        return Application.query.filter(
+            Application.job_offer_id.in_(job_offer_id), Application.id == id
+        ).first()
+
+    @staticmethod
     def check_if_no_change_made(all_fields, new_data, old_data, fields_not_to_check=None):
         same_fields = []
         fields_not_to_check = fields_not_to_check if fields_not_to_check is not None else []

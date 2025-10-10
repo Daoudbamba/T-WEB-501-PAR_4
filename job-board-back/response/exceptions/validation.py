@@ -60,3 +60,6 @@ class InvalidResume(ValidationException):
 
 class InvalidApplicationStatus(ValidationException):
     default_message = "Invalid application status"
+
+class NoChangeMade(ValidationException):
+    default_message = "No change made"

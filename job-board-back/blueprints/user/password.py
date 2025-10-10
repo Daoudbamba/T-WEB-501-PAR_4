@@ -25,7 +25,7 @@ def update_password():
     user_uuid = request.current_user
     data = request.json
 
-    # Check if all required fiels exists
+    # Check if all required fields exists
     if not all(key in data for key in ['old_password', 'new_password']):
         raise ValidationException.MissingFields()
 

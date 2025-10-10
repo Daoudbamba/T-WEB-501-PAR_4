@@ -41,3 +41,6 @@ class ApiSuccessResponseMessages:
     APPLICATION_SENT_SUCCESSFUL = SuccessResponse(
         message="Job Application sent successfully"
     )
+    APPLICATION_STATUS_UPDATE_SUCCESSFUL = SuccessResponse(
+        message="Application status update completed."
+    )

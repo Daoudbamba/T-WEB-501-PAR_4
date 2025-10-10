@@ -11,7 +11,7 @@ from decorators import require_recruiter_perms
 from extensions import make_pagination_response, make_response
 from response.exceptions import validation as ValidationException
 from response.exceptions import notFound as NotFoundException
-
+from response.success.apiSuccess import ApiSuccessResponseMessages
 
 recruiter_application_bp = Blueprint('recruiter_application_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/recruiter/application')
 
@@ -88,11 +88,15 @@ def get_recruiter_application_detail(id):
     user_uuid = request.current_user
     current_user = CommonUtils.find_user_by_uuid(UUID(user_uuid))
 
+    if not current_user:
+        raise NotFoundException.UserNotFound()
+
     job_offers = CommonUtils.get_company_job_offers(company_id=current_user.company_id)
 
-    candidate_application = Application.query.filter(
-        Application.job_offer_id.in_([offer.id for offer in job_offers]), Application.id == id
-    ).first()
+    candidate_application = CommonUtils.find_candidate_application(
+        [offer.id for offer in job_offers],
+        id
+    )
 
     if not candidate_application:
         raise NotFoundException.ApplicationNotFound()
@@ -111,3 +115,47 @@ def get_recruiter_application_detail(id):
     del candidate_application['job_offer']['company']
 
     return make_response(candidate_application)
+
+@recruiter_application_bp.route('/<int:id>', methods=['PUT'])
+@jwt_required()
+@require_recruiter_perms()
+def update_recruiter_application(id):
+    data  = request.json
+    required_fields = ['status']
+
+    # Check if all required fields exists
+    if not all(key in data for key in required_fields):
+        raise ValidationException.MissingFields()
+
+    status = data['status']
+
+    try:
+        if status is not None:
+            status = ApplicationStatus(status)
+    except ValueError:
+        raise ValidationException.InvalidApplicationStatus()
+
+    user_uuid = request.current_user
+    current_user = CommonUtils.find_user_by_uuid(UUID(user_uuid))
+
+    if not current_user:
+        raise NotFoundException.UserNotFound()
+
+    job_offers = CommonUtils.get_company_job_offers(company_id=current_user.company_id)
+
+    candidate_application = CommonUtils.find_candidate_application(
+        [offer.id for offer in job_offers],
+        id
+    )
+
+    if not candidate_application:
+        raise NotFoundException.ApplicationNotFound()
+
+    if candidate_application.status == status:
+        raise ValidationException.NoChangeMade()
+
+    candidate_application.status = status
+
+    db.session.commit()
+
+    return ApiSuccessResponseMessages.APPLICATION_STATUS_UPDATE_SUCCESSFUL.to_response()
