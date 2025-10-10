@@ -1,0 +1,113 @@
+from uuid import UUID
+
+from flask import Blueprint, request
+from flask_jwt_extended import jwt_required
+
+from blueprints.job_offer.job_offer import get_job_offer_detail_logic
+from common.common_utils import CommonUtils
+from common.config import Config as cfg
+from database import Application, db, ApplicationStatus
+from decorators import require_recruiter_perms
+from extensions import make_pagination_response, make_response
+from response.exceptions import validation as ValidationException
+from response.exceptions import notFound as NotFoundException
+
+
+recruiter_application_bp = Blueprint('recruiter_application_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/recruiter/application')
+
+@recruiter_application_bp.route('', methods=['GET'])
+@jwt_required()
+@require_recruiter_perms()
+def get_recruiter_application():
+    page = request.args.get('page', default=1, type=int)
+    limit = request.args.get('limit', default=10, type=int)
+    status = request.args.get('status', type=int)
+    job_offer_id = request.args.get('job_offer_id', type=int)
+
+    recruiter_applications = []
+
+    try:
+        if status is not None:
+            status = ApplicationStatus(status)
+    except ValueError:
+        raise ValidationException.InvalidApplicationStatus()
+
+    user_uuid = request.current_user
+    current_user = CommonUtils.find_user_by_uuid(UUID(user_uuid))
+
+    job_offers = CommonUtils.get_company_job_offers(company_id=current_user.company_id, job_offer_id=job_offer_id)
+
+    query = Application.query.filter(Application.job_offer_id.in_([offer.id for offer in job_offers]))
+
+    if status is not None:
+        query = query.filter(Application.status == status)
+
+    pagination = db.paginate(
+        query.order_by(Application.applied_at.desc()),
+        page=page,
+        per_page=limit
+    )
+    recruiter_applications.extend([application.to_dict() for application in pagination.items])
+
+    for item in recruiter_applications:
+        item['status'] = ApplicationStatus(item['status']).name.title()
+        item['job_offer'] = get_job_offer_detail_logic(item['job_offer_id'])
+
+        del item['candidate_id']
+        del item['job_offer_id']
+        del item['cover_letter']
+        del item['personal_info']['address']
+        del item['personal_info']['phone']
+        del item['resume']
+        del item['job_offer']['description']
+        del item['job_offer']['location']
+        del item['job_offer']['published_at']
+        del item['job_offer']['salary']
+        del item['job_offer']['company']
+
+
+    if len(job_offers) == 0:
+        return make_pagination_response(
+            page,
+            limit,
+            0,
+            [],
+        )
+
+    return make_pagination_response(
+        pagination.page,
+        pagination.per_page,
+        pagination.total,
+        recruiter_applications,
+    )
+
+@recruiter_application_bp.route('/<int:id>', methods=['GET'])
+@jwt_required()
+@require_recruiter_perms()
+def get_recruiter_application_detail(id):
+    user_uuid = request.current_user
+    current_user = CommonUtils.find_user_by_uuid(UUID(user_uuid))
+
+    job_offers = CommonUtils.get_company_job_offers(company_id=current_user.company_id)
+
+    candidate_application = Application.query.filter(
+        Application.job_offer_id.in_([offer.id for offer in job_offers]), Application.id == id
+    ).first()
+
+    if not candidate_application:
+        raise NotFoundException.ApplicationNotFound()
+
+    candidate_application = candidate_application.to_dict()
+
+    candidate_application['status'] = ApplicationStatus(candidate_application['status']).name.title()
+    candidate_application['job_offer'] = get_job_offer_detail_logic(candidate_application['job_offer_id'])
+
+    del candidate_application['candidate_id']
+    del candidate_application['job_offer_id']
+
+    del candidate_application['job_offer']['description']
+    del candidate_application['job_offer']['location']
+    del candidate_application['job_offer']['published_at']
+    del candidate_application['job_offer']['company']
+
+    return make_response(candidate_application)
