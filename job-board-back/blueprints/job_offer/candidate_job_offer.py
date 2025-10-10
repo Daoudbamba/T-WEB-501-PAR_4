@@ -6,9 +6,9 @@ from database import db, JobOffer, JobOfferStatus, ContractType
 from extensions import make_pagination_response, make_response
 from response.exceptions import notFound as NotFoundException
 
-job_offer_bp = Blueprint('job_offer_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/job-offer')
+candidate_job_offer_bp = Blueprint('candidate_job_offer_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/job-offer')
 
-@job_offer_bp.route('')
+@candidate_job_offer_bp.route('')
 def get_job_offer():
     page = request.args.get('page', default=1, type=int)
     limit = request.args.get('limit', default=10, type=int)
@@ -65,7 +65,7 @@ def get_job_offer_detail_logic(id: int):
 
     return job_offer
 
-@job_offer_bp.route('/<int:id>')
+@candidate_job_offer_bp.route('/<int:id>')
 def get_job_offer_detail(id):
     job_offer = get_job_offer_detail_logic(id)
 

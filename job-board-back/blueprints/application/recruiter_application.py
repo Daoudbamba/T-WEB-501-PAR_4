@@ -3,7 +3,7 @@ from uuid import UUID
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
 
-from blueprints.job_offer.job_offer import get_job_offer_detail_logic
+from blueprints.job_offer.candidate_job_offer import get_job_offer_detail_logic
 from common.common_utils import CommonUtils
 from common.config import Config as cfg
 from database import Application, db, ApplicationStatus
