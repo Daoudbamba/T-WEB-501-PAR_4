@@ -6,7 +6,7 @@ from common.common_utils import CommonUtils
 from common.config import Config as cfg
 from response.exceptions import validation as ValidationException
 from response.exceptions import authentication as AuthenticationException
-from response.success.apiSuccess import ApiSuccessResponseMessages
+from response.success.api_success import ApiSuccessResponseMessages
 
 login_bp = Blueprint('login_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/auth')
 

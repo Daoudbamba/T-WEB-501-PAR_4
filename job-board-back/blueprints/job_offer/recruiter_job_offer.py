@@ -9,7 +9,7 @@ from decorators import require_recruiter_perms
 from extensions import make_pagination_response, make_response
 from response.exceptions import validation as ValidationException
 from response.exceptions import not_found as NotFoundException
-from response.success.apiSuccess import ApiSuccessResponseMessages
+from response.success.api_success import ApiSuccessResponseMessages
 
 
 recruiter_job_offer_bp = Blueprint('recruiter_job_offer_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/recruiter/job-offer')
@@ -75,6 +75,14 @@ def get_recruiter_job_offer():
         results
     )
 
+def get_recruiter_job_offer_detail_logic(company_id, job_offer_id):
+    query = CommonUtils.get_company_job_offers(company_id, just_query=True)
+    job_offer = query.filter(JobOffer.id == job_offer_id).first()
+
+    if not job_offer:
+        raise NotFoundException.JobOfferNotFound()
+
+    return job_offer
 
 @recruiter_job_offer_bp.route('/<int:id>', methods=['GET'])
 @jwt_required()
@@ -85,13 +93,7 @@ def get_recruiter_job_offer_detail(id):
     if not current_user:
         raise NotFoundException.UserNotFound()
 
-    query = CommonUtils.get_company_job_offers(current_user.company_id, just_query=True)
-    job_offer = query.filter(JobOffer.id == id).first()
-
-    if not job_offer:
-        raise NotFoundException.JobOfferNotFound()
-
-    job_offer = job_offer.to_dict()
+    job_offer = get_recruiter_job_offer_detail_logic(current_user.company_id, id)
 
     job_offer['category'] = CommonUtils.find_category(job_offer['category_id']).to_dict()
 
@@ -105,7 +107,57 @@ def get_recruiter_job_offer_detail(id):
 @jwt_required()
 @require_recruiter_perms()
 def update_recruiter_job_offer(id):
-    pass
+    data = request.json
+    fields = ['title', 'description', 'salary', 'location', 'contract_type', 'status', 'category_id']
+    nb_changes = 0
+
+    current_user = CommonUtils.find_user_by_uuid(UUID(request.current_user))
+
+    if not current_user:
+        raise NotFoundException.UserNotFound()
+
+    job_offer = get_recruiter_job_offer_detail_logic(current_user.company_id, id)
+    job_offer_dict = job_offer.to_dict()
+
+    same_fields = CommonUtils.check_if_no_change_made(fields, data, job_offer_dict)
+
+    if same_fields:
+        raise ValidationException.SomeFieldDidNotChange(same_fields)
+
+    for field in fields:
+        if field not in data:
+            continue
+        if field == 'salary':
+            if type(data[field]) not in [int, float]:
+                raise ValidationException.InvalidSalary()
+        elif field == 'status':
+            try:
+                status = JobOfferStatus(data[field])
+                data[field] = status
+            except ValueError:
+                raise ValidationException.InvalidJobOfferStatus()
+        elif field == 'contract_type':
+            try:
+                contract_type = ContractType(data[field])
+                data[field] = contract_type
+            except ValueError:
+                raise ValidationException.InvalidContractType()
+        elif field == 'category_id':
+            if not CommonUtils.find_category(data[field]):
+                raise ValidationException.InvalidCategory()
+        else:
+            if not type(data[field]) is str:
+                raise ValidationException.InvalidStringValue(field)
+        setattr(job_offer, field, data[field])
+        nb_changes += 1
+
+    if nb_changes == 0:
+        raise ValidationException.NoChangeMade()
+
+    db.session.commit()
+
+    return ApiSuccessResponseMessages.JOB_OFFER_UPDATE_SUCCESSFUL.to_response()
+
 
 @recruiter_job_offer_bp.route('', methods=['POST'])
 @jwt_required()

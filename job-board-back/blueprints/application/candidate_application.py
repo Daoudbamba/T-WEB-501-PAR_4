@@ -13,7 +13,7 @@ from mail_manager.mail_manager import send_application_sent_mail
 from response.exceptions import validation as ValidationException
 from response.exceptions import not_found as NotFoundException
 from response.exceptions import conflict as ConflictException
-from response.success.apiSuccess import ApiSuccessResponseMessages
+from response.success.api_success import ApiSuccessResponseMessages
 
 candidate_application_bp = Blueprint('candidate_application_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}')
 

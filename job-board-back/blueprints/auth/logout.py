@@ -2,7 +2,7 @@ from flask import Blueprint
 from flask_jwt_extended import jwt_required, unset_jwt_cookies
 
 from common.config import Config as cfg
-from response.success.apiSuccess import ApiSuccessResponseMessages
+from response.success.api_success import ApiSuccessResponseMessages
 
 logout_bp = Blueprint('logout_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/auth')
 

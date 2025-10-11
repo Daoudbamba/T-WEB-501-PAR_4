@@ -12,7 +12,7 @@ from response.exceptions import not_found as NotFoundException
 from response.exceptions import validation as ValidationException
 from response.exceptions import conflict as ConflictException
 from database import db
-from response.success.apiSuccess import ApiSuccessResponseMessages
+from response.success.api_success import ApiSuccessResponseMessages
 
 profile_bp = Blueprint('profile_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/profile')
 

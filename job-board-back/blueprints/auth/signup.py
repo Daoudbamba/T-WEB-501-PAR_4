@@ -7,7 +7,7 @@ from common.regex_utils import RegexUtils
 from database import db, User
 from response.exceptions import validation as ValidationException
 from response.exceptions import conflict as ConflictException
-from response.success.apiSuccess import ApiSuccessResponseMessages
+from response.success.api_success import ApiSuccessResponseMessages
 
 signup_bp = Blueprint('signup_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/auth/signup')
 

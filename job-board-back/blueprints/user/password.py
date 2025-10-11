@@ -14,7 +14,7 @@ from response.exceptions import validation as ValidationException
 from response.exceptions import not_found as NotFoundException
 from response.exceptions import authentication as AuthenticationException
 
-from response.success.apiSuccess import ApiSuccessResponseMessages
+from response.success.api_success import ApiSuccessResponseMessages
 from api_token.passwordReset import get_email_by_token, generate_password_reset_link
 
 password_bp = Blueprint('password_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/user')

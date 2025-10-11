@@ -69,3 +69,17 @@ class InvalidJobOfferStatus(ValidationException):
 
 class InvalidContractType(ValidationException):
     default_message = "Invalid contract type"
+
+class InvalidSalary(ValidationException):
+    default_message = "Invalid salary"
+
+class InvalidCategory(ValidationException):
+    default_message = "Invalid category"
+
+class InvalidStringValue(ValidationException):
+    def __init__(self, field):
+        self.field = field
+
+    def to_response(self):
+        self.message = f"This field '{self.field}' have to be a string"
+        return super().to_response()
