@@ -10,12 +10,12 @@ L'API permet aux utilisateurs de candidater à des offres d'emploi, qu'ils soien
 
 ### 1. Postuler à une offre
 
-**POST /application**
+**POST /api/v1/application**
 
 Permet de candidater à une offre d'emploi. Accessible avec ou sans compte utilisateur.
 
 - **Headers :**
-  - `Authorization: Bearer <token>` (optionnel, si utilisateur inscrit)
+  - `Cookie: access_token_cookie=<token>` (optionnel, si utilisateur inscrit)
 - **Body JSON :**
   - `job_offer_id` (integer) : ID de l'offre d'emploi
   - `cover_letter` (string, optionnel) : Texte de la lettre de motivation
@@ -39,12 +39,12 @@ Permet de candidater à une offre d'emploi. Accessible avec ou sans compte utili
 
 ### 2. Consulter ses candidatures
 
-**GET /user/application**
+**GET /api/v1/user/application**
 
 Liste paginée des candidatures de l'utilisateur authentifié.
 
 - **Headers :**
-  - `Authorization: Bearer <token>` (requis)
+  - `Cookie: access_token_cookie=<token>` (requis)
 - **Query parameters :**
   - `page` (integer, défaut: 1) : Numéro de page
   - `limit` (integer, défaut: 10) : Nombre d'éléments par page
@@ -52,35 +52,38 @@ Liste paginée des candidatures de l'utilisateur authentifié.
 
 **Réponse :**
 - Liste paginée avec informations d'offre (sans description)
-- Statut de chaque candidature
+- Statut de chaque candidature (converti en chaîne de caractères)
 - Date de candidature
+- Les champs `candidate_id`, `job_offer_id`, `cover_letter`, `resume` et `personal_info` sont supprimés de la réponse
 
 ### 3. Détail d'une candidature
 
-**GET /user/application/<id>**
+**GET /api/v1/user/application/<id>**
 
 Détail complet d'une candidature spécifique de l'utilisateur.
 
 - **Headers :**
-  - `Authorization: Bearer <token>` (requis)
+  - `Cookie: access_token_cookie=<token>` (requis)
 - **Paramètres :**
   - `id` (integer) : ID de la candidature
 
 **Réponse :**
 - Détail complet de la candidature
-- Informations de l'offre associée
+- Informations de l'offre associée (sans description)
 - CV et lettre de motivation
+- Statut converti en chaîne de caractères
+- Les champs `candidate_id` et `job_offer_id` sont supprimés de la réponse
 
 ## Routes recruteur
 
 ### 1. Consulter les candidatures reçues
 
-**GET /recruiter/application**
+**GET /api/v1/recruiter/application**
 
 Liste paginée des candidatures reçues sur les offres du recruteur.
 
 - **Headers :**
-  - `Authorization: Bearer <token>` (requis, permissions recruteur)
+  - `Cookie: access_token_cookie=<token>` (requis, permissions recruteur)
 - **Query parameters :**
   - `page` (integer, défaut: 1) : Numéro de page
   - `limit` (integer, défaut: 10) : Nombre d'éléments par page
@@ -88,18 +91,19 @@ Liste paginée des candidatures reçues sur les offres du recruteur.
   - `job_offer_id` (integer, optionnel) : Filtrer par offre spécifique
 
 **Réponse :**
-- Liste des candidatures avec informations candidat (nom, email uniquement)
-- Informations minimales de l'offre (titre, catégorie)
+- Liste des candidatures avec informations candidat (nom et email uniquement)
+- Informations minimales de l'offre (titre et catégorie, sans description, localisation, salaire, date de publication ni informations de l'entreprise)
 - Statut et date de candidature
+- Les champs `candidate_id`, `job_offer_id`, `cover_letter`, `resume` et certaines informations personnelles (`address`, `phone`) sont supprimés
 
 ### 2. Détail d'une candidature reçue
 
-**GET /recruiter/application/<id>**
+**GET /api/v1/recruiter/application/<id>**
 
 Détail complet d'une candidature reçue sur une offre du recruteur.
 
 - **Headers :**
-  - `Authorization: Bearer <token>` (requis, permissions recruteur)
+  - `Cookie: access_token_cookie=<token>` (requis, permissions recruteur)
 - **Paramètres :**
   - `id` (integer) : ID de la candidature
 
@@ -107,7 +111,29 @@ Détail complet d'une candidature reçue sur une offre du recruteur.
 - Détail complet de la candidature
 - Informations personnelles du candidat
 - CV et lettre de motivation
-- Informations de l'offre
+- Informations de l'offre (sans description, localisation, date de publication ni informations de l'entreprise)
+- Les champs `candidate_id` et `job_offer_id` sont supprimés
+
+### 3. Mettre à jour le statut d'une candidature
+
+**PUT /api/v1/recruiter/application/<id>**
+
+Permet de modifier le statut d'une candidature reçue.
+
+- **Headers :**
+  - `Cookie: access_token_cookie=<token>` (requis, permissions recruteur)
+- **Paramètres :**
+  - `id` (integer) : ID de la candidature
+- **Body JSON :**
+  - `status` (integer) : Nouveau statut de la candidature (0=PENDING, 1=ACCEPTED, 2=REJECTED)
+
+**Validation :**
+- Le recruteur doit avoir accès à cette candidature (via les offres de son entreprise)
+- Le statut doit être différent du statut actuel
+- Le statut doit être un entier valide correspondant à ApplicationStatus
+
+**Réponse :**
+- Message de succès confirmant la mise à jour
 
 
 
@@ -132,8 +158,8 @@ Ces valeurs sont utilisées pour filtrer les candidatures via le paramètre `sta
 
 ### Candidater (utilisateur inscrit)
 ```json
-POST /application
-Authorization: Bearer <token>
+POST /api/v1/application
+Cookie: access_token_cookie=<token>
 {
   "job_offer_id": 42,
   "cover_letter": "Je suis très motivé par ce poste car..."
@@ -142,7 +168,7 @@ Authorization: Bearer <token>
 
 ### Candidater (utilisateur non inscrit)
 ```json
-POST /application
+POST /api/v1/application
 {
   "job_offer_id": 42,
   "personal_info": {
@@ -159,12 +185,21 @@ POST /application
 
 ### Consulter ses candidatures
 ```http
-GET /user/application?page=1&limit=5&status=1
-Authorization: Bearer <token>
+GET /api/v1/user/application?page=1&limit=5&status=1
+Cookie: access_token_cookie=<token>
 ```
 
 ### Recruteur : voir candidatures filtrées
 ```http
-GET /recruiter/application?job_offer_id=42&status=1
-Authorization: Bearer <token>
+GET /api/v1/recruiter/application?job_offer_id=42&status=1
+Cookie: access_token_cookie=<token>
+```
+
+### Recruteur : mettre à jour le statut d'une candidature
+```json
+PUT /api/v1/recruiter/application/123
+Cookie: access_token_cookie=<token>
+{
+  "status": 1
+}
 ```

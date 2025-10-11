@@ -6,7 +6,7 @@ Cette section détaille les routes d’authentification de l’API JobBoard, per
 
 ### 1. Inscription
 
-**POST /auth/signup**
+**POST /api/v1/auth/signup**
 
 Permet à un utilisateur de créer un compte.
 
@@ -24,38 +24,40 @@ Permet à un utilisateur de créer un compte.
 
 ### 2. Connexion
 
-**POST /auth/login**
+**POST /api/v1/login**
 
-Permet à un utilisateur de se connecter et d’obtenir un token JWT.
+Permet à un utilisateur de se connecter et d'obtenir un token JWT.
 
 - **Body JSON requis :**
   - `email` (string) : Adresse email
   - `password` (string) : Mot de passe
 
 - **Réponses :**
-  - Succès : Token JWT renvoyé
+  - Succès : Token JWT stocké dans un cookie HTTP sécurisé
   - Erreur : Email ou mot de passe incorrect
 
 ### 3. Déconnexion
 
-**POST /auth/logout**
+**POST /api/v1/auth/logout**
 
 Permet à un utilisateur de se déconnecter (invalide le token côté client).
 
 - **Header requis :**
-  - Token JWT
+  - Token JWT (automatiquement envoyé via cookie HTTP)
 
 - **Réponses :**
-  - Succès : Déconnexion confirmée
+  - Succès : Déconnexion confirmée, cookies JWT supprimés
 
 ---
 
 
 ## Sécurité
 
-- Les routes utilisent des tokens JWT pour l’authentification.
-- Les mots de passe sont hashés avant stockage.
-- Validation des formats (email, mot de passe, téléphone) lors de l’inscription.
+- Les routes utilisent des tokens JWT pour l'authentification, stockés dans des cookies HTTP sécurisés.
+- Les mots de passe sont hashés avec Werkzeug avant stockage.
+- Le token JWT contient l'ID utilisateur et des claims additionnels (comme `is_admin`).
+- Validation des formats (email, mot de passe, téléphone, noms, URL du CV) lors de l'inscription.
+- Vérification de l'unicité de l'email et du téléphone.
 
 ### Refresh automatique du jeton JWT
 
@@ -69,7 +71,7 @@ Le serveur met en place un système de refresh automatique du jeton JWT :
 
 ### Inscription
 ```json
-POST /auth/signup
+POST /api/v1/auth/signup
 {
   "email": "user@example.com",
   "password": "MotDePasse123!",
@@ -82,7 +84,7 @@ POST /auth/signup
 
 ### Connexion
 ```json
-POST /auth/login
+POST /api/v1/auth/login
 {
   "email": "user@example.com",
   "password": "MotDePasse123!"
@@ -91,6 +93,6 @@ POST /auth/login
 
 ### Déconnexion
 ```http
-POST /auth/logout
-Authorization: Bearer <token>
+POST /api/v1/auth/logout
+Cookie: access_token_cookie=<token>
 ```

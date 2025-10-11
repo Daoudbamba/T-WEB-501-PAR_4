@@ -6,24 +6,24 @@ Cette documentation explique le fonctionnement des routes liées à la gestion d
 
 ### 1. Liste des utilisateurs
 
-**GET /admin/user**
+**GET /api/v1/admin/user**
 
 Permet à un administrateur de consulter la liste paginée de tous les utilisateurs inscrits.
 
 - **Headers :**
-  - `Authorization: Bearer <token>` (requis, permissions administrateur)
+  - `Cookie: access_token_cookie=<token>` (requis, permissions administrateur)
 - **Query parameters :**
   - `page` (integer, défaut: 1) : Numéro de page
   - `limit` (integer, défaut: 10) : Nombre d'éléments par page
 
 **Réponse :**
-- Liste paginée d’utilisateurs
+- Liste paginée d'utilisateurs triée par date de création (plus récent en premier)
 - Pour chaque utilisateur :
   - Informations personnelles (nom, prénom, email, téléphone, etc.)
-  - Informations sur l’entreprise (si rattaché à une entreprise, sans adresse ni description)
+  - Informations sur l'entreprise (si rattaché à une entreprise, sans adresse ni description)
   - Date de création
   - Statut admin
-- Les mots de passe et données sensibles sont retirés
+- Les champs `password`, `company_id`, `company.address` et `company.description` sont supprimés de la réponse
 
 **Sécurité :**
 - Seuls les administrateurs authentifiés peuvent accéder à cette route
@@ -34,7 +34,7 @@ Permet à un administrateur de consulter la liste paginée de tous les utilisate
 ### Liste paginée des utilisateurs
 ```http
 GET /admin/user?page=1&limit=10
-Authorization: Bearer <token>
+Cookie: access_token_cookie=<token>
 ```
 
 ---

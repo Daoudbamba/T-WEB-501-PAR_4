@@ -84,13 +84,13 @@ Permet à l’utilisateur de définir un nouveau mot de passe via le lien reçu 
 ### Consulter le profil
 ```http
 GET /profile
-Authorization: Bearer <token>
+Cookie: access_token_cookie=<token>
 ```
 
 ### Modifier le profil
 ```json
 PUT /profile
-Authorization: Bearer <token>
+Cookie: access_token_cookie=<token>
 {
   "phone": "+33601020304",
   "bio": "Développeur passionné",
@@ -101,7 +101,7 @@ Authorization: Bearer <token>
 ### Changer le mot de passe
 ```json
 PUT /user/update-password
-Authorization: Bearer <token>
+Cookie: access_token_cookie=<token>
 {
   "old_password": "AncienMotDePasse123!",
   "new_password": "NouveauMotDePasse456!"
