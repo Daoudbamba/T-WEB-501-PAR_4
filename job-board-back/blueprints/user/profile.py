@@ -8,7 +8,7 @@ from common.common_utils import CommonUtils
 from common.config import Config as cfg
 from common.regex_utils import RegexUtils
 from extensions import make_response
-from response.exceptions import notFound as NotFoundException
+from response.exceptions import not_found as NotFoundException
 from response.exceptions import validation as ValidationException
 from response.exceptions import conflict as ConflictException
 from database import db

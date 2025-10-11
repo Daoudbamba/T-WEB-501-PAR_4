@@ -6,7 +6,7 @@ from flask_jwt_extended import get_jwt
 
 from common.common_utils import CommonUtils
 from extensions import make_response
-from response.exceptions import notFound as NotFoundException
+from response.exceptions import not_found as NotFoundException
 from response.exceptions.permission import PermissionException
 
 

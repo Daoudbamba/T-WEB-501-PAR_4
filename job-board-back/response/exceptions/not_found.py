@@ -1,4 +1,4 @@
-from response.exceptions.apiException import ApiBaseException
+from response.exceptions.api_exception import ApiBaseException
 
 
 class NotFoundException(ApiBaseException):

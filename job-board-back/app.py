@@ -13,7 +13,7 @@ from database import db
 from common.config import Config as cfg
 from mail_manager.mail_manager import mail
 from extensions import get_app_current_user, make_response
-from response.exceptions.apiException import ApiBaseException
+from response.exceptions.api_exception import ApiBaseException
 from response.exceptions import authentication as AuthenticationException
 
 

@@ -8,7 +8,7 @@ from database import db, JobOfferStatus, JobOffer, ContractType
 from decorators import require_recruiter_perms
 from extensions import make_pagination_response, make_response
 from response.exceptions import validation as ValidationException
-from response.exceptions import notFound as NotFoundException
+from response.exceptions import not_found as NotFoundException
 from response.success.apiSuccess import ApiSuccessResponseMessages
 
 
@@ -80,7 +80,25 @@ def get_recruiter_job_offer():
 @jwt_required()
 @require_recruiter_perms()
 def get_recruiter_job_offer_detail(id):
-    pass
+    current_user = CommonUtils.find_user_by_uuid(UUID(request.current_user))
+
+    if not current_user:
+        raise NotFoundException.UserNotFound()
+
+    query = CommonUtils.get_company_job_offers(current_user.company_id, just_query=True)
+    job_offer = query.filter(JobOffer.id == id).first()
+
+    if not job_offer:
+        raise NotFoundException.JobOfferNotFound()
+
+    job_offer = job_offer.to_dict()
+
+    job_offer['category'] = CommonUtils.find_category(job_offer['category_id']).to_dict()
+
+    del job_offer['company_id']
+    del job_offer['category_id']
+
+    return make_response(job_offer)
 
 
 @recruiter_job_offer_bp.route('/<int:id>', methods=['PUT'])

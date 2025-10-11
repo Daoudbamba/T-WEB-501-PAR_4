@@ -11,7 +11,7 @@ from common.config import Config as cfg
 from common.regex_utils import RegexUtils
 from mail_manager.mail_manager import send_password_change_mail, send_password_reset_mail
 from response.exceptions import validation as ValidationException
-from response.exceptions import notFound as NotFoundException
+from response.exceptions import not_found as NotFoundException
 from response.exceptions import authentication as AuthenticationException
 
 from response.success.apiSuccess import ApiSuccessResponseMessages

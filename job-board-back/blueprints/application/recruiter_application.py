@@ -10,7 +10,7 @@ from database import Application, db, ApplicationStatus
 from decorators import require_recruiter_perms
 from extensions import make_pagination_response, make_response
 from response.exceptions import validation as ValidationException
-from response.exceptions import notFound as NotFoundException
+from response.exceptions import not_found as NotFoundException
 from response.success.apiSuccess import ApiSuccessResponseMessages
 
 recruiter_application_bp = Blueprint('recruiter_application_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/recruiter/application')

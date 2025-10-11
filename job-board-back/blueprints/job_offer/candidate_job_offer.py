@@ -4,7 +4,7 @@ from common.common_utils import CommonUtils
 from common.config import Config as cfg
 from database import db, JobOffer, JobOfferStatus, ContractType
 from extensions import make_pagination_response, make_response
-from response.exceptions import notFound as NotFoundException
+from response.exceptions import not_found as NotFoundException
 
 candidate_job_offer_bp = Blueprint('candidate_job_offer_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/job-offer')
 

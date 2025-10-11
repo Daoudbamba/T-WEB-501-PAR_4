@@ -11,7 +11,7 @@ from database import Application, db, ApplicationStatus
 from extensions import make_pagination_response, make_response
 from mail_manager.mail_manager import send_application_sent_mail
 from response.exceptions import validation as ValidationException
-from response.exceptions import notFound as NotFoundException
+from response.exceptions import not_found as NotFoundException
 from response.exceptions import conflict as ConflictException
 from response.success.apiSuccess import ApiSuccessResponseMessages
 
