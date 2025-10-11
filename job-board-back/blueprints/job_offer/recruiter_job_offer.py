@@ -38,9 +38,6 @@ def get_recruiter_job_offer():
 
     current_user = CommonUtils.find_user_by_uuid(UUID(request.current_user))
 
-    if not current_user:
-        raise NotFoundException.UserNotFound()
-
     query = CommonUtils.get_company_job_offers(current_user.company_id, just_query=True)
 
     if status is not None:
@@ -90,9 +87,6 @@ def get_recruiter_job_offer_detail_logic(company_id, job_offer_id):
 def get_recruiter_job_offer_detail(id):
     current_user = CommonUtils.find_user_by_uuid(UUID(request.current_user))
 
-    if not current_user:
-        raise NotFoundException.UserNotFound()
-
     job_offer = get_recruiter_job_offer_detail_logic(current_user.company_id, id)
 
     job_offer['category'] = CommonUtils.find_category(job_offer['category_id']).to_dict()
@@ -102,6 +96,29 @@ def get_recruiter_job_offer_detail(id):
 
     return make_response(job_offer)
 
+# Raise an error if there are any problem with the value
+def check_job_offer_values(field, data):
+    if field == 'salary':
+        if data[field] is not None and type(data[field]) not in [int, float]:
+            raise ValidationException.InvalidSalary()
+    elif field == 'status':
+        try:
+            status = JobOfferStatus(data[field])
+            data[field] = status
+        except ValueError:
+            raise ValidationException.InvalidJobOfferStatus()
+    elif field == 'contract_type':
+        try:
+            contract_type = ContractType(data[field])
+            data[field] = contract_type
+        except ValueError:
+            raise ValidationException.InvalidContractType()
+    elif field == 'category_id':
+        if not CommonUtils.find_category(data[field]):
+            raise ValidationException.InvalidCategory()
+    else:
+        if not type(data[field]) is str:
+            raise ValidationException.InvalidStringValue(field)
 
 @recruiter_job_offer_bp.route('/<int:id>', methods=['PUT'])
 @jwt_required()
@@ -112,9 +129,6 @@ def update_recruiter_job_offer(id):
     nb_changes = 0
 
     current_user = CommonUtils.find_user_by_uuid(UUID(request.current_user))
-
-    if not current_user:
-        raise NotFoundException.UserNotFound()
 
     job_offer = get_recruiter_job_offer_detail_logic(current_user.company_id, id)
     job_offer_dict = job_offer.to_dict()
@@ -127,27 +141,7 @@ def update_recruiter_job_offer(id):
     for field in fields:
         if field not in data:
             continue
-        if field == 'salary':
-            if type(data[field]) not in [int, float]:
-                raise ValidationException.InvalidSalary()
-        elif field == 'status':
-            try:
-                status = JobOfferStatus(data[field])
-                data[field] = status
-            except ValueError:
-                raise ValidationException.InvalidJobOfferStatus()
-        elif field == 'contract_type':
-            try:
-                contract_type = ContractType(data[field])
-                data[field] = contract_type
-            except ValueError:
-                raise ValidationException.InvalidContractType()
-        elif field == 'category_id':
-            if not CommonUtils.find_category(data[field]):
-                raise ValidationException.InvalidCategory()
-        else:
-            if not type(data[field]) is str:
-                raise ValidationException.InvalidStringValue(field)
+        check_job_offer_values(field, data[field])
         setattr(job_offer, field, data[field])
         nb_changes += 1
 
@@ -158,9 +152,27 @@ def update_recruiter_job_offer(id):
 
     return ApiSuccessResponseMessages.JOB_OFFER_UPDATE_SUCCESSFUL.to_response()
 
-
 @recruiter_job_offer_bp.route('', methods=['POST'])
 @jwt_required()
 @require_recruiter_perms()
 def create_recruiter_job_offer():
-    pass
+    data = request.json
+    required_fields = ['title', 'description', 'salary', 'location', 'contract_type', 'category_id']
+
+    CommonUtils.check_required_fields(required_fields, data)
+
+    current_user = CommonUtils.find_user_by_uuid(UUID(request.current_user))
+
+    for field in required_fields:
+        check_job_offer_values(field, data)
+
+    new_job_offer = JobOffer(
+        **data,
+        company_id=current_user.company_id
+    )
+
+    db.session.add(new_job_offer)
+    db.session.commit()
+
+    return ApiSuccessResponseMessages.JOB_OFFER_CREATION_SUCCESSFUL.to_response()
+

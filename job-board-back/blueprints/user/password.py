@@ -26,8 +26,7 @@ def update_password():
     data = request.json
 
     # Check if all required fields exists
-    if not all(key in data for key in ['old_password', 'new_password']):
-        raise ValidationException.MissingFields()
+    CommonUtils.check_required_fields(['old_password', 'new_password'], data)
 
     old_password = data['old_password']
     new_password = data['new_password']
@@ -64,10 +63,9 @@ def update_password():
 @password_bp.route("/reset-password", methods=['POST'])
 def init_password_reset():
     data = request.json
+    required_fields = ['user_email']
 
-    # Check if all required fiels exists
-    if not all(key in data for key in ['user_email']):
-        raise ValidationException.MissingFields()
+    CommonUtils.check_required_fields(required_fields, data)
 
     user_email = data['user_email']
     current_user = CommonUtils.find_user(user_email)
@@ -85,10 +83,9 @@ def init_password_reset():
 @password_bp.route("/reset-password/<string:token>", methods=['PUT'])
 def apply_password_reset(token):
     data = request.json
+    required_fields = ['new_password']
 
-    # Check if all required fiels exists
-    if not all(key in data for key in ['new_password']):
-        raise ValidationException.MissingFields()
+    CommonUtils.check_required_fields(required_fields, data)
 
     if CommonUtils.find_expired_token(token):
         raise AuthenticationException.InvalidPasswordForgotToken()

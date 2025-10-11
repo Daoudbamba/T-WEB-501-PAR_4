@@ -88,9 +88,6 @@ def get_recruiter_application_detail(id):
     user_uuid = request.current_user
     current_user = CommonUtils.find_user_by_uuid(UUID(user_uuid))
 
-    if not current_user:
-        raise NotFoundException.UserNotFound()
-
     job_offers = CommonUtils.get_company_job_offers(company_id=current_user.company_id)
 
     candidate_application = CommonUtils.find_candidate_application(
@@ -137,9 +134,6 @@ def update_recruiter_application(id):
 
     user_uuid = request.current_user
     current_user = CommonUtils.find_user_by_uuid(UUID(user_uuid))
-
-    if not current_user:
-        raise NotFoundException.UserNotFound()
 
     job_offers = CommonUtils.get_company_job_offers(company_id=current_user.company_id)
 

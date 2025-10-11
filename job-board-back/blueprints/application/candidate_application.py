@@ -43,9 +43,7 @@ def apply_to_job():
             }
             resume = current_user.resume
 
-    # Check if all required fields exists
-    if not all(key in data for key in required_fields):
-        raise ValidationException.MissingFields()
+    CommonUtils.check_required_fields(required_fields, data)
 
     cover_letter = data.get('cover_letter')
     job_offer_id = data['job_offer_id']

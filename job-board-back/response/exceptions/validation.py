@@ -8,6 +8,9 @@ class ValidationException(ApiBaseException):
 class MissingFields(ValidationException):
     default_message = "Missing required fields"
 
+class SomeFieldsNotSupported(ValidationException):
+    default_message = "Some fields are not supported"
+
 class EmailFormatError(ValidationException):
     default_message = "Invalid email format"
 

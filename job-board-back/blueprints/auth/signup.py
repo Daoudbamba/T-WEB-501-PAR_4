@@ -16,8 +16,7 @@ def signup():
     data = request.json
     required_fields = ['email', 'password', 'phone', 'first_name', 'last_name', 'resume']
 
-    if not all(key in data for key in required_fields):
-        raise ValidationException.MissingFields()
+    CommonUtils.check_required_fields(required_fields, data)
 
     email = data['email']
     password = data['password']

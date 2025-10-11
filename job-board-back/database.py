@@ -1,4 +1,5 @@
 import uuid
+from email.policy import default
 from enum import Enum, auto
 
 
@@ -91,12 +92,12 @@ class JobOffer(db.Model, SerializerMixin):
 
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     title = db.Column(db.String(cfg.JOB_OFFER_TITLE_LENGTH), nullable=False)
-    description = db.Column(db.Text)
+    description = db.Column(db.Text, nullable=False)
     salary = db.Column(db.Float, nullable=True)
     location = db.Column(db.String(cfg.LOCATION_LENGTH), nullable=False)
     contract_type = db.Column(db.Enum(ContractType), nullable=False)
     published_at = db.Column(db.DateTime(timezone=True), server_default=func.now())
-    status = db.Column(db.Enum(JobOfferStatus), nullable=False)
+    status = db.Column(db.Enum(JobOfferStatus), default=JobOfferStatus.ACTIVE, nullable=False)
     category_id = db.Column(
         db.Integer,
         db.ForeignKey('categories.id', onupdate="RESTRICT", ondelete="RESTRICT"),

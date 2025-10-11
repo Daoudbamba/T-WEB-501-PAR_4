@@ -6,8 +6,17 @@ from sqlalchemy import or_
 from database import User, ExpiredToken, Company, Category, JobOffer, Application
 from common.config import Config as cfg
 from response.exceptions import not_found as NotFoundException
+from response.exceptions import validation as ValidationException
 
 class CommonUtils:
+
+    @staticmethod
+    def check_required_fields(fields, data):
+        if not all(key in data for key in fields):
+            raise ValidationException.MissingFields()
+        if len(fields) != len(data.keys()):
+            raise ValidationException.SomeFieldsNotSupported()
+
     # We can use the UUID parameter to search if a user exists with a identifier
     # Beside a existing one
     @staticmethod

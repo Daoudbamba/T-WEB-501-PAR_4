@@ -1,4 +1,5 @@
 import re
+import traceback
 from datetime import timedelta, datetime
 
 from dateutil.tz import tzlocal
@@ -146,7 +147,8 @@ def create_app():
 
     @app.errorhandler(Exception)
     def handle_unexpected_error(e):
-        print(f"Unexpected error: {e}")
+        print(f"Unexpected error: {type(e)}, {e}")
+        print(traceback.format_exc())
         return make_response(
             {'message': 'Internal server error'},
             500
