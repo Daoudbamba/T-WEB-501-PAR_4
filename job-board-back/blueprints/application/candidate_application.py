@@ -129,7 +129,7 @@ def get_user_application():
     results = [item.to_dict() for item in pagination.items]
 
     for item in results:
-        item['status'] = ApplicationStatus(item['status']).name.title()
+        item['status'] = ApplicationStatus(item['status']).to_str()
         item['job_offer'] = get_job_offer_detail_logic(item['job_offer_id'])
 
         del item['candidate_id']
@@ -157,7 +157,7 @@ def get_user_application_detail(id):
 
     user_application = user_application.to_dict()
 
-    user_application['status'] = ApplicationStatus(user_application['status']).name.title()
+    user_application['status'] = ApplicationStatus(user_application['status']).to_str()
     user_application['job_offer'] = get_job_offer_detail_logic(user_application['job_offer_id'])
 
     del user_application['candidate_id']

@@ -50,7 +50,7 @@ def get_recruiter_application():
     recruiter_applications.extend([application.to_dict() for application in pagination.items])
 
     for item in recruiter_applications:
-        item['status'] = ApplicationStatus(item['status']).name.title()
+        #item['status'] = ApplicationStatus(item['status']).to_str()
         item['job_offer'] = get_job_offer_detail_logic(item['job_offer_id'])
 
         del item['candidate_id']
@@ -103,7 +103,7 @@ def get_recruiter_application_detail(id):
 
     candidate_application = candidate_application.to_dict()
 
-    candidate_application['status'] = ApplicationStatus(candidate_application['status']).name.title()
+    #candidate_application['status'] = ApplicationStatus(candidate_application['status']).name.title()
     candidate_application['job_offer'] = get_job_offer_detail_logic(candidate_application['job_offer_id'])
 
     del candidate_application['candidate_id']

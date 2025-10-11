@@ -26,8 +26,8 @@ def get_job_offer():
     for item in results:
         item['company'] = CommonUtils.find_company(item['company_id']).to_dict()
         item['category'] = CommonUtils.find_category(item['category_id']).to_dict()
-        item['status'] = JobOfferStatus(item['status']).name.title()
-        item['contract_type'] = ContractType(item['contract_type']).name.title().replace('_', ' ')
+        #item['status'] = JobOfferStatus(item['status']).to_str()
+        #item['contract_type'] = ContractType(item['contract_type']).to_str()
 
         del item['company_id']
         del item['category_id']
@@ -35,6 +35,7 @@ def get_job_offer():
         del item['company']['description']
         del item['description']
         del item['status']
+        del item['salary']
 
     return make_pagination_response(
         pagination.page,
@@ -54,8 +55,7 @@ def get_job_offer_detail_logic(id: int):
 
     job_offer['company'] = CommonUtils.find_company(job_offer['company_id']).to_dict()
     job_offer['category'] = CommonUtils.find_category(job_offer['category_id']).to_dict()
-    job_offer['contract_type'] = ContractType(job_offer['contract_type']).name.title()
-    job_offer['contract_type'] = job_offer['contract_type'].replace('_', ' ')
+    #job_offer['contract_type'] = ContractType(job_offer['contract_type']).to_str()
 
     del job_offer['company_id']
     del job_offer['category_id']

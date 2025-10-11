@@ -63,3 +63,9 @@ class InvalidApplicationStatus(ValidationException):
 
 class NoChangeMade(ValidationException):
     default_message = "No change made"
+
+class InvalidJobOfferStatus(ValidationException):
+    default_message = "Invalid job offer status"
+
+class InvalidContractType(ValidationException):
+    default_message = "Invalid contract type"

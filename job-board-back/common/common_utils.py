@@ -47,7 +47,7 @@ class CommonUtils:
                 .where(User.id == user_id).first())
 
     @staticmethod
-    def get_company_job_offers(company_id: int, job_offer_id: int = None):
+    def get_company_job_offers(company_id: int, job_offer_id: int = None, just_query : bool = False):
         company = CommonUtils.find_company(company_id)
 
         if not company:
@@ -58,7 +58,10 @@ class CommonUtils:
         if job_offer_id is not None:
             query = query.filter(JobOffer.id == job_offer_id)
 
-        job_offers = query.all()
+        job_offers = query.order_by(JobOffer.published_at.desc())
+
+        if not just_query:
+            job_offers = job_offers.all()
 
         return job_offers
 

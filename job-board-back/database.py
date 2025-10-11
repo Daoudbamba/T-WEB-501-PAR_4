@@ -10,23 +10,27 @@ from sqlalchemy_serializer import SerializerMixin
 from common.config import Config as cfg
 
 
-class ContractType(Enum):
+class DataEnum(Enum):
+    def to_str(self):
+        return self.name.title().replace("_", " ")
+
+class ContractType(DataEnum):
     PERMANENT = 0
     FIXED_TERM = 1
     INTERNSHIP = 2
     FREELANCE = 3
 
-class JobOfferStatus(Enum):
+class JobOfferStatus(DataEnum):
     ACTIVE = 0
     EXPIRED = 1
     SUSPENDED = 2
 
-class ApplicationStatus(Enum):
+class ApplicationStatus(DataEnum):
     PENDING = 0
     ACCEPTED = 1
     REJECTED = 2
 
-class TokenType(Enum):
+class TokenType(DataEnum):
     PASSWORD_RESET = 0
 
 
