@@ -41,7 +41,8 @@ def create_app():
     )
     # Localhost in Docker enviromment reference to flask container himself no db container
     #app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///jobboard.db"
-    app.config['SQLALCHEMY_DATABASE_URI'] = f"mysql+pymysql://{cfg.MY_SQL['MYSQL_USER']}:{cfg.MY_SQL['MYSQL_PASSWORD']}@localhost/{cfg.MY_SQL['MYSQL_DATABASE']}"
+    app.config['SQLALCHEMY_DATABASE_URI'] = (f"mysql+pymysql://{cfg.MYSQL_USER}:{cfg.MYSQL_PASSWORD}"
+                                             f"@{cfg.MYSQL_HOST}:{cfg.MYSQL_PORT}/{cfg.MYSQL_DATABASE}")
     app.config['SERVER_NAME'] = cfg.SERVER_NAME
 
     db.init_app(app)
@@ -160,4 +161,4 @@ def create_app():
 
 if __name__ == '__main__':
     app = create_app()
-    app.run(debug=cfg.FLASK_DEBUG)
+    app.run(host="0.0.0.0", debug=cfg.FLASK_DEBUG)

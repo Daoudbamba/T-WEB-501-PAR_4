@@ -4,3 +4,5 @@ __pycache__
 .env
 test.html
 node_modules
+.docker.env
+init.sql

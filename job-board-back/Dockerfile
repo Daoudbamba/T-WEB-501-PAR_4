@@ -14,4 +14,4 @@ COPY . /app
 
 EXPOSE 40020
 
-CMD ["flask", "run", "--host=0.0.0.0"]
+CMD ["python", "app.py"]

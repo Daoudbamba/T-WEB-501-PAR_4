@@ -45,7 +45,12 @@ class Config:
     TIME_LIMIT_PASSWORD_RESET_TOKEN = int(get_env_variable('TIME_LIMIT_PASSWORD_RESET_TOKEN', default='3600'))
 
     # MySQL
-    MY_SQL = dotenv_values(".mysql.env")
+    MYSQL_ROOT_PASSWORD = get_env_variable('MYSQL_ROOT_PASSWORD')
+    MYSQL_DATABASE = get_env_variable('MYSQL_DATABASE')
+    MYSQL_USER = get_env_variable('MYSQL_USER')
+    MYSQL_PASSWORD = get_env_variable('MYSQL_PASSWORD')
+    MYSQL_HOST = get_env_variable('MYSQL_HOST', default='localhost')
+    MYSQL_PORT = get_env_variable('MYSQL_PORT', default='3306')
 
     # Mail
     BASE_EMAIL_TEMPLATE_PATH = get_env_variable('BASE_EMAIL_TEMPLATE_PATH', 'email/base.html')
