@@ -59,7 +59,7 @@ class User(db.Model, SerializerMixin):
     resume = db.Column(db.String(cfg.LINK_LENGTH), nullable=False)
     company_id = db.Column(
         db.Integer,
-        db.ForeignKey('companies.id', onupdate="RESTRICT", ondelete="RESTRICT"),
+        db.ForeignKey('companies.id', onupdate="SET NULL", ondelete="SET NULL"),
         nullable=True
     )
 
@@ -100,12 +100,12 @@ class JobOffer(db.Model, SerializerMixin):
     status = db.Column(db.Enum(JobOfferStatus), default=JobOfferStatus.ACTIVE, nullable=False)
     category_id = db.Column(
         db.Integer,
-        db.ForeignKey('categories.id', onupdate="RESTRICT", ondelete="RESTRICT"),
-        nullable=False
+        db.ForeignKey('categories.id', onupdate="SET NULL", ondelete="SET NULL"),
+        nullable=True
     )
     company_id = db.Column(
         db.Integer,
-        db.ForeignKey('companies.id', onupdate="RESTRICT", ondelete="RESTRICT"),
+        db.ForeignKey('companies.id', onupdate="CASCADE", ondelete="CASCADE"),
         nullable=False
     )
 
@@ -115,13 +115,13 @@ class Application(db.Model, SerializerMixin):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     candidate_id = db.Column(
         UUID(as_uuid=True),
-        db.ForeignKey("users.id", onupdate="RESTRICT", ondelete="RESTRICT"),
+        db.ForeignKey("users.id", onupdate="SET NULL", ondelete="SET NULL"),
         nullable=True
     )
     cover_letter = db.Column(db.Text, nullable=True)
     job_offer_id = db.Column(
         db.Integer,
-        db.ForeignKey("job_offers.id", onupdate="RESTRICT", ondelete="RESTRICT"),
+        db.ForeignKey("job_offers.id", onupdate="CASCADE", ondelete="CASCADE"),
         nullable=False
     )
     resume = db.Column(db.String(cfg.LINK_LENGTH), nullable=False)
@@ -138,6 +138,6 @@ class ExpiredToken(db.Model, SerializerMixin):
     type = db.Column(db.Enum(TokenType), nullable=False)
     user_id = db.Column(
         UUID(as_uuid=True),
-        db.ForeignKey("users.id", onupdate="RESTRICT", ondelete="RESTRICT"),
-        nullable=False
+        db.ForeignKey("users.id", onupdate="SET NULL", ondelete="SET NULL"),
+        nullable=True
     )
