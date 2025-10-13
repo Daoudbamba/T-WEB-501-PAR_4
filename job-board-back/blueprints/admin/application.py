@@ -134,3 +134,17 @@ def update_application(id):
     )
 
     return ApiSuccessResponseMessages.APPLICATION_UPDATE_SUCCESSFUL.to_response()
+
+@application_admin_bp.route('/<int:id>', methods=['DELETE'])
+@jwt_required()
+@require_admin_perms()
+def delete_application(id):
+    application = CommonUtils.find_application(id)
+
+    if not application:
+        raise NotFoundException.ApplicationNotFound()
+
+    db.session.delete(application)
+    db.session.commit()
+
+    return ApiSuccessResponseMessages.APPLICATION_DELETE_SUCCESSFUL.to_response()

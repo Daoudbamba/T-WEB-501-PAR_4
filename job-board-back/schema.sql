@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : localhost
--- Généré le : sam. 11 oct. 2025 à 15:09
+-- Généré le : lun. 13 oct. 2025 à 14:30
 -- Version du serveur : 12.0.2-MariaDB-log
 -- Version de PHP : 8.4.13
 
@@ -36,7 +36,7 @@ CREATE TABLE `alembic_version` (
 --
 
 INSERT INTO `alembic_version` (`version_num`) VALUES
-('b4fd5b131ce6');
+('16ca50a2ec38');
 
 -- --------------------------------------------------------
 
@@ -60,11 +60,12 @@ CREATE TABLE `applications` (
 --
 
 INSERT INTO `applications` (`id`, `candidate_id`, `cover_letter`, `job_offer_id`, `resume`, `status`, `applied_at`, `personal_info`) VALUES
-(1, 'c8171b2c-50c2-481a-bc56-57b230ee7c4b', NULL, 1, 'https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9db', 'ACCEPTED', '2025-10-09 16:18:40', '{\"first_name\": \"Chris Emerson\", \"last_name\": \"Kouassi\", \"address\": \"\", \"phone\": \"+330101010101\", \"email\": \"chris@snowsky-dev.com\"}'),
+(1, 'c8171b2c-50c2-481a-bc56-57b230ee7c4b', 'dedee', 1, 'https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9db', 'PENDING', '2025-10-09 16:18:40', '{\"first_name\": \"Chris Emerson\", \"last_name\": \"Kouassi\", \"address\": \"\", \"phone\": \"+330101010101\", \"email\": \"chris@snowsky-dev.com\"}'),
 (2, NULL, NULL, 1, 'https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9db', 'PENDING', '2025-10-09 16:34:47', '{\"first_name\": \"Chris Emerson\", \"last_name\": \"Kouassi\", \"address\": \"\", \"phone\": \"+330101010101\", \"email\": \"dede@test.com\"}'),
 (3, NULL, NULL, 1, 'https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9db', 'PENDING', '2025-10-09 16:42:29', '{\"first_name\": \"Chris Emerson\", \"last_name\": \"Kouassi\", \"address\": \"\", \"phone\": \"+330101010101\", \"email\": \"dede@test.com\"}'),
 (4, NULL, NULL, 1, 'https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9db', 'PENDING', '2025-10-09 16:43:40', '{\"first_name\": \"Chris Emerson\", \"last_name\": \"Kouassi\", \"address\": \"\", \"phone\": \"+330101010101\", \"email\": \"chrisemersonk@gmail.com\"}'),
-(5, 'c8171b2c-50c2-481a-bc56-57b230ee7c4b', NULL, 2, 'https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9db', 'PENDING', '2025-10-10 11:49:11', '{\"first_name\": \"Chris Emerson\", \"last_name\": \"Kouassi\", \"address\": \"\", \"phone\": \"+330101010101\", \"email\": \"chris@snowsky-dev.com\"}');
+(5, 'c8171b2c-50c2-481a-bc56-57b230ee7c4b', NULL, 2, 'https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9db', 'PENDING', '2025-10-10 11:49:11', '{\"first_name\": \"Chris Emerson\", \"last_name\": \"Kouassi\", \"address\": \"\", \"phone\": \"+330101010101\", \"email\": \"chris@snowsky-dev.com\"}'),
+(6, NULL, NULL, 1, 'https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9da', 'PENDING', '2025-10-13 13:35:58', '{\"first_name\": \"Epitech\", \"last_name\": \"Illan\", \"address\": \"\", \"phone\": \"+330101010102\", \"email\": \"illan@snowsky-dev.com\"}');
 
 -- --------------------------------------------------------
 
@@ -119,7 +120,7 @@ CREATE TABLE `expired_tokens` (
   `token` varchar(256) NOT NULL,
   `created_at` datetime DEFAULT current_timestamp(),
   `type` enum('PASSWORD_RESET') NOT NULL,
-  `user_id` uuid NOT NULL
+  `user_id` uuid DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -137,7 +138,7 @@ CREATE TABLE `job_offers` (
   `contract_type` enum('PERMANENT','FIXED_TERM','INTERNSHIP','FREELANCE') NOT NULL,
   `published_at` datetime DEFAULT current_timestamp(),
   `status` enum('ACTIVE','EXPIRED','SUSPENDED') NOT NULL DEFAULT 'ACTIVE',
-  `category_id` int(11) NOT NULL,
+  `category_id` int(11) DEFAULT NULL,
   `company_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -177,7 +178,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `first_name`, `last_name`, `email`, `password`, `phone`, `created_at`, `modified_at`, `is_admin`, `bio`, `address`, `company_id`, `resume`) VALUES
-('c8171b2c-50c2-481a-bc56-57b230ee7c4b', 'Chris Emerson', 'Kouassi', 'chris@snowsky-dev.com', 'scrypt:32768:8:1$UhIoUFEnDAwDGEHo$83e78ab7f6f2be082b35cb53dca1efc8f3ea45f086d47a7a20f0493e8b2cc9cf74a16d569146b026921e2534a6b4681d91bfdd648285878efa7c6e78cfcc4fb4', '+330101010101', '2025-10-09 15:10:48', '2025-10-10 11:18:46', 1, NULL, NULL, 1, 'https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9db');
+('5b8fbed6-9477-4c2a-8490-18848ef78fbc', 'Epitech', 'Illan', 'illan@snowsky-dev.com', 'scrypt:32768:8:1$y706LkPDQooZXH9G$ba1dcd19efb6856746850d307525347aabecba6c3be114b0498b0e98a76698f83301afb6e60cf0b0d941a534ab332e6e412d2f3e03fe96a6fb4ade7fac9c126f', '+330101010102', '2025-10-13 16:02:36', '2025-10-13 16:02:36', 0, NULL, NULL, NULL, 'https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9da'),
+('c8171b2c-50c2-481a-bc56-57b230ee7c4b', 'Chris Emerson', 'Kouassi', 'chris@snowsky-dev.com', 'scrypt:32768:8:1$l70bPjArhZUSSPTW$319ca6d69a763e694ed1a478b5b4c6cd9afef61c9aa42e40cf77ae42d54331d20fcf1d0e1232b27fbe4ce9954181035e09e5d6489103be4bd5849ac79911184a', '+330101010101', '2025-10-09 15:10:48', '2025-10-13 12:34:21', 1, 'aa', 'Kremlin', 1, 'https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9db');
 
 --
 -- Index pour les tables déchargées
@@ -194,8 +196,8 @@ ALTER TABLE `alembic_version`
 --
 ALTER TABLE `applications`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `candidate_id` (`candidate_id`),
-  ADD KEY `job_offer_id` (`job_offer_id`);
+  ADD KEY `job_offer_id` (`job_offer_id`),
+  ADD KEY `candidate_id` (`candidate_id`);
 
 --
 -- Index pour la table `categories`
@@ -221,8 +223,8 @@ ALTER TABLE `expired_tokens`
 --
 ALTER TABLE `job_offers`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `category_id` (`category_id`),
-  ADD KEY `company_id` (`company_id`);
+  ADD KEY `company_id` (`company_id`),
+  ADD KEY `category_id` (`category_id`);
 
 --
 -- Index pour la table `users`
@@ -242,7 +244,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT pour la table `applications`
 --
 ALTER TABLE `applications`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT pour la table `categories`
@@ -276,27 +278,27 @@ ALTER TABLE `job_offers`
 -- Contraintes pour la table `applications`
 --
 ALTER TABLE `applications`
-  ADD CONSTRAINT `applications_ibfk_1` FOREIGN KEY (`candidate_id`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `applications_ibfk_2` FOREIGN KEY (`job_offer_id`) REFERENCES `job_offers` (`id`);
+  ADD CONSTRAINT `applications_ibfk_1` FOREIGN KEY (`job_offer_id`) REFERENCES `job_offers` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `applications_ibfk_2` FOREIGN KEY (`candidate_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE SET NULL;
 
 --
 -- Contraintes pour la table `expired_tokens`
 --
 ALTER TABLE `expired_tokens`
-  ADD CONSTRAINT `expired_tokens_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
+  ADD CONSTRAINT `expired_tokens_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE SET NULL;
 
 --
 -- Contraintes pour la table `job_offers`
 --
 ALTER TABLE `job_offers`
-  ADD CONSTRAINT `job_offers_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`),
-  ADD CONSTRAINT `job_offers_ibfk_2` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`);
+  ADD CONSTRAINT `job_offers_ibfk_1` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `job_offers_ibfk_2` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL ON UPDATE SET NULL;
 
 --
 -- Contraintes pour la table `users`
 --
 ALTER TABLE `users`
-  ADD CONSTRAINT `users_ibfk_1` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`);
+  ADD CONSTRAINT `users_ibfk_1` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE SET NULL ON UPDATE SET NULL;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

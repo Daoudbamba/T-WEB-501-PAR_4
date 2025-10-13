@@ -110,7 +110,12 @@ def delete_user(user_id):
     if user_id == admin_user:
         raise PermissionException.CannotDeleteOwnAccount()
 
-    db.session.delete(CommonUtils.find_user_by_uuid(UUID(user_id)))
+    selected_user = CommonUtils.find_user_by_uuid(UUID(user_id))
+
+    if not selected_user:
+        raise NotFoundException.UserNotFound()
+
+    db.session.delete(selected_user)
     db.session.commit()
 
     return ApiSuccessResponseMessages.USER_DELETE_SUCCESSFUL.to_response()

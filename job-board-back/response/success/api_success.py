@@ -59,3 +59,6 @@ class ApiSuccessResponseMessages:
     APPLICATION_UPDATE_SUCCESSFUL = SuccessResponse(
         message="Application update completed."
     )
+    APPLICATION_DELETE_SUCCESSFUL = SuccessResponse(
+        message="Application deletion completed."
+    )
