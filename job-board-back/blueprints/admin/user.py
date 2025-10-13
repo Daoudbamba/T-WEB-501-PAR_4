@@ -11,6 +11,7 @@ from decorators import require_admin_perms
 from extensions import make_response, make_pagination_response
 from response.exceptions import not_found as NotFoundException
 from response.exceptions import validation as ValidationException
+from response.exceptions import permission as PermissionException
 from response.success.api_success import ApiSuccessResponseMessages
 
 user_admin_bp = Blueprint('user_admin_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/admin/user')
@@ -95,3 +96,20 @@ def update_user(user_id):
     )
 
     return ApiSuccessResponseMessages.USER_UPDATE_SUCCESSFUL.to_response()
+
+@user_admin_bp.route('/<user_id>', methods=['DELETE'])
+@jwt_required()
+@require_admin_perms()
+def delete_user(user_id):
+    if not CommonUtils.is_uuid_valid(user_id):
+        raise ValidationException.InvalidUserID()
+
+    admin_user = request.current_user
+
+    if user_id == admin_user:
+        raise PermissionException.CannotDeleteOwnAccount()
+
+    db.session.delete(CommonUtils.find_user_by_uuid(UUID(user_id)))
+    db.session.commit()
+
+    return ApiSuccessResponseMessages.USER_DELETE_SUCCESSFUL.to_response()

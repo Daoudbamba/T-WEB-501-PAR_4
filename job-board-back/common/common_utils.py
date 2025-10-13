@@ -53,7 +53,7 @@ class CommonUtils:
     @staticmethod
     def check_if_user_already_applied(job_offer_id: int, user_id: UUID):
         return (Application.query.filter(Application.job_offer_id == job_offer_id)
-                .where(User.id == user_id).first())
+                .where(Application.candidate_id == user_id).first())
 
     @staticmethod
     def get_company_job_offers(company_id: int, job_offer_id: int = None, just_query : bool = False):

@@ -53,3 +53,6 @@ class ApiSuccessResponseMessages:
     USER_UPDATE_SUCCESSFUL = SuccessResponse(
         message="User update completed."
     )
+    USER_DELETE_SUCCESSFUL = SuccessResponse(
+        message="User deletion completed."
+    )
