@@ -18,7 +18,7 @@ services:
       - flask-sql
 
   db:
-    image: mariadb:12.0.2
+    image: mariadb:lts-noble
     container_name: mysql_flask_project
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
