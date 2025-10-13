@@ -52,6 +52,12 @@ def get_recruiter_application():
     for item in recruiter_applications:
         #item['status'] = ApplicationStatus(item['status']).to_str()
         item['job_offer'] = get_job_offer_detail_logic(item['job_offer_id'])
+        item['job_offer'] = {
+            "category": item['job_offer']['category'],
+            "id": item['job_offer']['id'],
+            "contract_type": item['job_offer']['contract_type'],
+            "title": item['job_offer']['title'],
+        }
 
         del item['candidate_id']
         del item['job_offer_id']
@@ -59,12 +65,6 @@ def get_recruiter_application():
         del item['personal_info']['address']
         del item['personal_info']['phone']
         del item['resume']
-        del item['job_offer']['description']
-        del item['job_offer']['location']
-        del item['job_offer']['published_at']
-        del item['job_offer']['salary']
-        del item['job_offer']['company']
-
 
     if len(job_offers) == 0:
         return make_pagination_response(
@@ -102,14 +102,16 @@ def get_recruiter_application_detail(id):
 
     #candidate_application['status'] = ApplicationStatus(candidate_application['status']).name.title()
     candidate_application['job_offer'] = get_job_offer_detail_logic(candidate_application['job_offer_id'])
+    candidate_application['job_offer'] = {
+        "category": candidate_application['job_offer']['category'],
+        "id": candidate_application['job_offer']['id'],
+        "contract_type": candidate_application['job_offer']['contract_type'],
+        "title": candidate_application['job_offer']['title'],
+        "salary": candidate_application['job_offer']['salary'],
+    }
 
     del candidate_application['candidate_id']
     del candidate_application['job_offer_id']
-
-    del candidate_application['job_offer']['description']
-    del candidate_application['job_offer']['location']
-    del candidate_application['job_offer']['published_at']
-    del candidate_application['job_offer']['company']
 
     return make_response(candidate_application)
 
