@@ -51,6 +51,10 @@ class CommonUtils:
         return JobOffer.query.get(id)
 
     @staticmethod
+    def find_application(id: int):
+        return Application.query.get(id)
+
+    @staticmethod
     def check_if_user_already_applied(job_offer_id: int, user_id: UUID):
         return (Application.query.filter(Application.job_offer_id == job_offer_id)
                 .where(Application.candidate_id == user_id).first())

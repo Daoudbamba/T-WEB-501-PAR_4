@@ -8,7 +8,8 @@ from common.common_utils import CommonUtils
 from common.config import Config as cfg
 from database import Application, db
 from decorators import require_admin_perms
-from extensions import make_pagination_response
+from extensions import make_pagination_response, make_response
+from response.exceptions import not_found as NotFoundException
 
 application_admin_bp = Blueprint('application_admin_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/admin/application')
 
@@ -53,3 +54,31 @@ def get_application():
         pagination.total,
         results
     )
+
+@application_admin_bp.route('<int:id>', methods=['GET'])
+@jwt_required()
+@require_admin_perms()
+def get_application_detail(id):
+    application = CommonUtils.find_application(id)
+
+    if not application:
+        raise NotFoundException.ApplicationNotFound()
+
+    application = application.to_dict()
+
+    application['job_offer'] = get_job_offer_detail_logic(application['job_offer_id'], simple_version=True)
+
+    if application['candidate_id'] is not None:
+        application['candidate'] = CommonUtils.find_user_by_uuid(UUID(application['candidate_id'])).to_dict()
+        application['candidate'] = {
+            'id': application['candidate_id'],
+            'first_name': application['candidate']['first_name'],
+            'last_name': application['candidate']['last_name'],
+        }
+    else:
+        application['candidate'] = None
+
+    del application['candidate_id']
+    del application['job_offer_id']
+
+    return make_response(application)
