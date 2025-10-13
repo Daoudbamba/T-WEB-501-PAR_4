@@ -50,3 +50,6 @@ class ApiSuccessResponseMessages:
     JOB_OFFER_CREATION_SUCCESSFUL = SuccessResponse(
         message="Job Offer creation completed."
     )
+    USER_UPDATE_SUCCESSFUL = SuccessResponse(
+        message="User update completed."
+    )

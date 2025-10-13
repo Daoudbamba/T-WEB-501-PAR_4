@@ -115,6 +115,14 @@ class CommonUtils:
             return False
 
     @staticmethod
+    def is_uuid_valid(uuid: str):
+        try:
+            UUID(uuid)
+            return True
+        except ValueError:
+            return False
+
+    @staticmethod
     def format_time(seconds: int) -> str:
         intervals = (
             ('day', 86400),  # 60 * 60 * 24

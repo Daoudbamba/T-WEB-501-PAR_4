@@ -57,6 +57,7 @@ def update_profile_logic(fields_data, data, selected_user_uuid, is_admin_request
     current_user_uuid = current_user.id
     bio = data.get('bio')
     address = data.get('address')
+    company_id = data.get('company_id') if is_admin_request else None
 
     same_fields = CommonUtils.check_if_no_change_made(all_fields, data, current_user.to_dict(), fields_not_to_check)
 
@@ -106,6 +107,11 @@ def update_profile_logic(fields_data, data, selected_user_uuid, is_admin_request
             raise ValidationException.InvalidBoolean('is_admin')
         current_user.is_admin = is_admin
 
+    if company_id is not None:
+        if not CommonUtils.find_company(company_id):
+            raise NotFoundException.CompanyNotFound()
+        current_user.company_id = company_id
+
     if bio:
         current_user.bio = bio
 
@@ -114,10 +120,6 @@ def update_profile_logic(fields_data, data, selected_user_uuid, is_admin_request
 
     db.session.commit()
 
-    return {
-        'message': ApiSuccessResponseMessages.PROFILE_UPDATED_SUCCESSFUL.message,
-    }, ApiSuccessResponseMessages.PROFILE_UPDATED_SUCCESSFUL.status_code
-
 
 @profile_bp.route('', methods=['PUT'])
 @jwt_required()
@@ -125,7 +127,7 @@ def update_profile():
     current_user = request.current_user
     data = request.json
 
-    result, status_code = update_profile_logic(
+    update_profile_logic(
         {
             'all': user_profile_fields,
             'not_to_check': user_profile_fields_not_to_check,
@@ -133,7 +135,6 @@ def update_profile():
         data,
         current_user
     )
-    return make_response(result, status_code)
-
+    return ApiSuccessResponseMessages.PROFILE_UPDATED_SUCCESSFUL.to_response()
 
 

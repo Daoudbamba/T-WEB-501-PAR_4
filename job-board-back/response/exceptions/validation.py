@@ -86,3 +86,6 @@ class InvalidStringValue(ValidationException):
     def to_response(self):
         self.message = f"This field '{self.field}' have to be a string"
         return super().to_response()
+
+class InvalidUserID(ValidationException):
+    default_message = "Invalid user ID"

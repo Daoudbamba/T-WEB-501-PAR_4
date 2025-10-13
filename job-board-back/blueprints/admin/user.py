@@ -3,12 +3,15 @@ from uuid import UUID
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
 
+from blueprints.user.profile import update_profile_logic, user_profile_fields, user_profile_fields_not_to_check
 from common.common_utils import CommonUtils
 from common.config import Config as cfg
 from database import User, db
 from decorators import require_admin_perms
 from extensions import make_response, make_pagination_response
 from response.exceptions import not_found as NotFoundException
+from response.exceptions import validation as ValidationException
+from response.success.api_success import ApiSuccessResponseMessages
 
 user_admin_bp = Blueprint('user_admin_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/admin/user')
 
@@ -49,6 +52,9 @@ def get_user():
 @jwt_required()
 @require_admin_perms()
 def get_user_detail(user_id):
+    if not CommonUtils.is_uuid_valid(user_id):
+        raise ValidationException.InvalidUserID()
+
     selected_user = CommonUtils.find_user_by_uuid(UUID(user_id))
 
     if not selected_user:
@@ -67,3 +73,25 @@ def get_user_detail(user_id):
 
 
     return make_response(selected_user)
+
+
+@user_admin_bp.route('/<user_id>', methods=['PUT'])
+@jwt_required()
+@require_admin_perms()
+def update_user(user_id):
+    data = request.json
+
+    if not CommonUtils.is_uuid_valid(user_id):
+        raise ValidationException.InvalidUserID()
+
+    update_profile_logic(
+        {
+            'all': [*user_profile_fields, 'password', 'is_admin', 'company_id'],
+            'not_to_check': [*user_profile_fields_not_to_check, 'password', 'is_admin'],
+        },
+        data,
+        user_id,
+        is_admin_request=True,
+    )
+
+    return ApiSuccessResponseMessages.USER_UPDATE_SUCCESSFUL.to_response()
