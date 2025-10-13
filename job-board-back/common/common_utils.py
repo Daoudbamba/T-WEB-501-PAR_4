@@ -3,7 +3,7 @@ from uuid import UUID
 import requests
 from sqlalchemy import or_
 
-from database import User, ExpiredToken, Company, Category, JobOffer, Application
+from database import User, ExpiredToken, Company, Category, JobOffer, Application, db
 from common.config import Config as cfg
 from response.exceptions import not_found as NotFoundException
 from response.exceptions import validation as ValidationException
@@ -119,14 +119,6 @@ class CommonUtils:
             return False
 
     @staticmethod
-    def is_uuid_valid(uuid: str):
-        try:
-            UUID(uuid)
-            return True
-        except ValueError:
-            return False
-
-    @staticmethod
     def format_time(seconds: int) -> str:
         intervals = (
             ('day', 86400),  # 60 * 60 * 24
@@ -143,3 +135,23 @@ class CommonUtils:
                 seconds %= count
 
         return ', '.join(result) if result else '0 s'
+
+    @staticmethod
+    def update_sql_instance(fields, new_data, sql_instance, check_func):
+        nb_changes = 0
+        same_fields = CommonUtils.check_if_no_change_made(fields, new_data, sql_instance.to_dict())
+
+        if same_fields:
+            raise ValidationException.SomeFieldDidNotChange(same_fields)
+
+        for field in fields:
+            if field not in new_data:
+                continue
+            check_func(field, new_data)
+            setattr(sql_instance, field, new_data[field])
+            nb_changes += 1
+
+        if nb_changes == 0:
+            raise ValidationException.NoChangeMade()
+
+        db.session.commit()

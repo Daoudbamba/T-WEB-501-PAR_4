@@ -1,3 +1,5 @@
+from uuid import UUID
+
 import phonenumbers
 
 from common.config import Config as cfg
@@ -71,6 +73,14 @@ class RegexUtils:
             return False
 
         return True
+
+    @staticmethod
+    def is_uuid_valid(uuid: str):
+        try:
+            UUID(uuid)
+            return True
+        except ValueError:
+            return False
 
     @staticmethod
     def is_int(value):

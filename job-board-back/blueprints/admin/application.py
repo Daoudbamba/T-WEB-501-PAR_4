@@ -6,10 +6,13 @@ from flask_jwt_extended import jwt_required
 from blueprints.job_offer.candidate_job_offer import get_job_offer_detail_logic
 from common.common_utils import CommonUtils
 from common.config import Config as cfg
-from database import Application, db
+from common.regex_utils import RegexUtils
+from database import Application, db, ApplicationStatus
 from decorators import require_admin_perms
 from extensions import make_pagination_response, make_response
 from response.exceptions import not_found as NotFoundException
+from response.exceptions import validation as ValidationException
+from response.success.api_success import ApiSuccessResponseMessages
 
 application_admin_bp = Blueprint('application_admin_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/admin/application')
 
@@ -55,7 +58,7 @@ def get_application():
         results
     )
 
-@application_admin_bp.route('<int:id>', methods=['GET'])
+@application_admin_bp.route('/<int:id>', methods=['GET'])
 @jwt_required()
 @require_admin_perms()
 def get_application_detail(id):
@@ -82,3 +85,52 @@ def get_application_detail(id):
     del application['job_offer_id']
 
     return make_response(application)
+
+def check_application_values(field, data):
+    if field == 'job_offer_id':
+        if not CommonUtils.find_job_offer(data[field]):
+            raise NotFoundException.JobOfferNotFound()
+    elif field == 'resume':
+        if not RegexUtils.is_url_valid(data[field]):
+            raise ValidationException.InvalidResume()
+    elif field == 'candidate_id':
+        if data[field] is not None:
+            if not RegexUtils.is_uuid_valid(data[field]):
+                raise ValidationException.InvalidUserID()
+            if not CommonUtils.find_user_by_uuid(UUID(data[field])):
+                raise NotFoundException.UserNotFound()
+            data[field] = UUID(data[field])
+    elif field == 'status':
+        try:
+            status = ApplicationStatus(data[field])
+            data[field] = status
+        except ValueError:
+            raise ValidationException.InvalidApplicationStatus()
+    elif field == 'personal_info':
+        if not RegexUtils.is_personal_info_valid(data[field]):
+            raise ValidationException.InvalidPersonalInfo()
+    else:
+        if not type(data[field]) is str:
+            raise ValidationException.InvalidStringValue(field)
+
+
+@application_admin_bp.route('/<int:id>', methods=['PUT'])
+@jwt_required()
+@require_admin_perms()
+def update_application(id):
+    data = request.json
+    fields = ['candidate_id', 'cover_letter', 'resume', 'job_offer_id', 'status', 'personal_info']
+
+    application = CommonUtils.find_application(id)
+
+    if not application:
+        raise NotFoundException.ApplicationNotFound()
+
+    CommonUtils.update_sql_instance(
+        fields,
+        data,
+        application,
+        check_application_values
+    )
+
+    return ApiSuccessResponseMessages.APPLICATION_UPDATE_SUCCESSFUL.to_response()

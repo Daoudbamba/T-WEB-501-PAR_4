@@ -132,29 +132,17 @@ def check_job_offer_values(field, data):
 def update_recruiter_job_offer(id):
     data = request.json
     fields = ['title', 'description', 'salary', 'location', 'contract_type', 'status', 'category_id']
-    nb_changes = 0
 
     current_user = CommonUtils.find_user_by_uuid(UUID(request.current_user))
 
     job_offer = get_recruiter_job_offer_detail_logic(current_user.company_id, id)
-    job_offer_dict = job_offer.to_dict()
 
-    same_fields = CommonUtils.check_if_no_change_made(fields, data, job_offer_dict)
-
-    if same_fields:
-        raise ValidationException.SomeFieldDidNotChange(same_fields)
-
-    for field in fields:
-        if field not in data:
-            continue
-        check_job_offer_values(field, data[field])
-        setattr(job_offer, field, data[field])
-        nb_changes += 1
-
-    if nb_changes == 0:
-        raise ValidationException.NoChangeMade()
-
-    db.session.commit()
+    CommonUtils.update_sql_instance(
+        fields,
+        data,
+        job_offer,
+        check_job_offer_values
+    )
 
     return ApiSuccessResponseMessages.JOB_OFFER_UPDATE_SUCCESSFUL.to_response()
 

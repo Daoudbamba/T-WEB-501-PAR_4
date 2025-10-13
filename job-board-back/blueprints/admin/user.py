@@ -6,6 +6,7 @@ from flask_jwt_extended import jwt_required
 from blueprints.user.profile import update_profile_logic, user_profile_fields, user_profile_fields_not_to_check
 from common.common_utils import CommonUtils
 from common.config import Config as cfg
+from common.regex_utils import RegexUtils
 from database import User, db
 from decorators import require_admin_perms
 from extensions import make_response, make_pagination_response
@@ -53,7 +54,7 @@ def get_user():
 @jwt_required()
 @require_admin_perms()
 def get_user_detail(user_id):
-    if not CommonUtils.is_uuid_valid(user_id):
+    if not RegexUtils.is_uuid_valid(user_id):
         raise ValidationException.InvalidUserID()
 
     selected_user = CommonUtils.find_user_by_uuid(UUID(user_id))
@@ -82,7 +83,7 @@ def get_user_detail(user_id):
 def update_user(user_id):
     data = request.json
 
-    if not CommonUtils.is_uuid_valid(user_id):
+    if not RegexUtils.is_uuid_valid(user_id):
         raise ValidationException.InvalidUserID()
 
     update_profile_logic(
@@ -101,7 +102,7 @@ def update_user(user_id):
 @jwt_required()
 @require_admin_perms()
 def delete_user(user_id):
-    if not CommonUtils.is_uuid_valid(user_id):
+    if not RegexUtils.is_uuid_valid(user_id):
         raise ValidationException.InvalidUserID()
 
     admin_user = request.current_user
