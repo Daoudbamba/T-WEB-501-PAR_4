@@ -101,14 +101,7 @@ def get_recruiter_application_detail(id):
     candidate_application = candidate_application.to_dict()
 
     #candidate_application['status'] = ApplicationStatus(candidate_application['status']).name.title()
-    candidate_application['job_offer'] = get_job_offer_detail_logic(candidate_application['job_offer_id'])
-    candidate_application['job_offer'] = {
-        "category": candidate_application['job_offer']['category'],
-        "id": candidate_application['job_offer']['id'],
-        "contract_type": candidate_application['job_offer']['contract_type'],
-        "title": candidate_application['job_offer']['title'],
-        "salary": candidate_application['job_offer']['salary'],
-    }
+    candidate_application['job_offer'] = get_job_offer_detail_logic(candidate_application['job_offer_id'], simple_version=True)
 
     del candidate_application['candidate_id']
     del candidate_application['job_offer_id']

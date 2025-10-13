@@ -29,14 +29,7 @@ def get_application():
     results = [item.to_dict() for item in pagination.items]
 
     for item in results:
-        item['job_offer'] = get_job_offer_detail_logic(item['job_offer_id'])
-        item['job_offer'] = {
-            "category": item['job_offer']['category'],
-            "id": item['job_offer']['id'],
-            "contract_type": item['job_offer']['contract_type'],
-            "title": item['job_offer']['title'],
-        }
-
+        item['job_offer'] = get_job_offer_detail_logic(item['job_offer_id'], simple_version=True)
         if item['candidate_id'] is not None:
             item['candidate'] = CommonUtils.find_user_by_uuid(UUID(item['candidate_id'])).to_dict()
             item['candidate'] = {

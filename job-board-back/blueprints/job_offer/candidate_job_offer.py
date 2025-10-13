@@ -49,7 +49,7 @@ def get_job_offer():
     )
 
 
-def get_job_offer_detail_logic(id: int):
+def get_job_offer_detail_logic(id: int, simple_version : bool = False):
     job_offer = JobOffer.query.filter(JobOffer.status == JobOfferStatus.ACTIVE, JobOffer.id == id).first()
 
     if not job_offer:
@@ -70,6 +70,14 @@ def get_job_offer_detail_logic(id: int):
     del job_offer['company']['address']
     del job_offer['company']['description']
     del job_offer['status']
+
+    if simple_version:
+        job_offer = {
+            "category": job_offer['category'],
+            "id": job_offer['id'],
+            "contract_type": job_offer['contract_type'],
+            "title": job_offer['title'],
+        }
 
     return job_offer
 
