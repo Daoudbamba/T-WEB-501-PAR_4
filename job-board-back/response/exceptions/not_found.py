@@ -17,3 +17,6 @@ class CompanyNotFound(NotFoundException):
 
 class ApplicationNotFound(NotFoundException):
     default_message = "Application not found"
+
+class CategoryNotFound(NotFoundException):
+    default_message = "Category not found"

@@ -62,3 +62,12 @@ class ApiSuccessResponseMessages:
     APPLICATION_DELETE_SUCCESSFUL = SuccessResponse(
         message="Application deletion completed."
     )
+    CATEGORY_CREATION_SUCCESSFUL = SuccessResponse(
+        message="Category creation completed."
+    )
+    CATEGORY_UPDATE_SUCCESSFUL = SuccessResponse(
+        message="Category update completed."
+    )
+    CATEGORY_DELETE_SUCCESSFUL = SuccessResponse(
+        message="Category deletion completed."
+    )

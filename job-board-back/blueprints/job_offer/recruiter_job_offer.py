@@ -90,12 +90,12 @@ def get_recruiter_job_offer_detail_logic(company_id, job_offer_id):
 def get_recruiter_job_offer_detail(id):
     current_user = CommonUtils.find_user_by_uuid(UUID(request.current_user))
 
-    job_offer = get_recruiter_job_offer_detail_logic(current_user.company_id, id)
+    job_offer = get_recruiter_job_offer_detail_logic(current_user.company_id, id).to_dict()
 
-    job_offer['category'] = CommonUtils.find_category(job_offer['category_id'])
-
-    if job_offer['category'] is not None:
-        job_offer['category'] = job_offer['category'].to_dict()
+    if job_offer['category_id'] is not None:
+        job_offer['category'] = CommonUtils.find_category(job_offer['category_id']).to_dict()
+    else:
+        job_offer['category'] = None
 
     del job_offer['company_id']
     del job_offer['category_id']
