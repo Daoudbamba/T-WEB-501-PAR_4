@@ -1,6 +1,6 @@
 services:
   api:
-    build: .
+    image: dazucrisx/job-board-back-api
     ports:
       - "40020:40020"
     env_file:
