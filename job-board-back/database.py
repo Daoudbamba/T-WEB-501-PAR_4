@@ -77,6 +77,8 @@ class Company(db.Model, SerializerMixin):
     website = db.Column(db.String(cfg.LINK_LENGTH), nullable=True)
     logo = db.Column(db.String(cfg.LINK_LENGTH), nullable=True)
     description = db.Column(db.Text)
+    created_at = db.Column(db.DateTime(timezone=True), server_default=func.now())
+    modified_at = db.Column(db.DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     def __repr__(self):
         return f'<Company {self.name}>'
@@ -98,6 +100,7 @@ class JobOffer(db.Model, SerializerMixin):
     location = db.Column(db.String(cfg.LOCATION_LENGTH), nullable=False)
     contract_type = db.Column(db.Enum(ContractType), nullable=False)
     published_at = db.Column(db.DateTime(timezone=True), server_default=func.now())
+    modified_at = db.Column(db.DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
     status = db.Column(db.Enum(JobOfferStatus), default=JobOfferStatus.ACTIVE, nullable=False)
     category_id = db.Column(
         db.Integer,

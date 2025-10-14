@@ -39,6 +39,8 @@ def get_job_offer():
         del item['company']['address']
         del item['company']['description']
         del item['company']['siret']
+        del item['company']['created_at']
+        del item['company']['modified_at']
         del item['description']
         del item['status']
         del item['salary']
@@ -72,6 +74,8 @@ def get_job_offer_detail_logic(id: int, simple_version : bool = False):
     del job_offer['category_id']
     del job_offer['company']['address']
     del job_offer['company']['description']
+    del job_offer['company']['created_at']
+    del job_offer['company']['modified_at']
     del job_offer['company']['siret']
     del job_offer['status']
 
