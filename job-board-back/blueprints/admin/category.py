@@ -24,7 +24,7 @@ def create_category():
     name = data.get('name')
 
     if not type(name) is str:
-        raise ValidationException.InvalidStringValue('name')
+        raise ValidationException.InvalidCategoryName()
 
     category = Category(name=name)
     db.session.add(category)
@@ -68,8 +68,8 @@ def get_category_detail(id):
     return make_response(category)
 
 def check_category_values(field, data):
-    if not type(data[field]) is str:
-        raise ValidationException.InvalidStringValue(field)
+    if field == 'name' and not type(data[field]) is str:
+        raise ValidationException.InvalidCategoryName()
 
 @category_admin_bp.route('/<int:id>', methods=['PUT'])
 @jwt_required()

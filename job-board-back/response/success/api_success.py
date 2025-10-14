@@ -71,3 +71,12 @@ class ApiSuccessResponseMessages:
     CATEGORY_DELETE_SUCCESSFUL = SuccessResponse(
         message="Category deletion completed."
     )
+    COMPANY_CREATION_SUCCESSFUL = SuccessResponse(
+        message="Company creation completed."
+    )
+    COMPANY_UPDATE_SUCCESSFUL = SuccessResponse(
+        message="Company update completed."
+    )
+    COMPANY_DELETE_SUCCESSFUL = SuccessResponse(
+        message="Company deletion completed."
+    )

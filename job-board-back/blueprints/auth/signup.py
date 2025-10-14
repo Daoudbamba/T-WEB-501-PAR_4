@@ -14,7 +14,7 @@ signup_bp = Blueprint('signup_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}
 @signup_bp.route('', methods=['POST'])
 def signup():
     data = request.json
-    required_fields = ['email', 'password', 'phone', 'first_name', 'last_name', 'resume']
+    required_fields = ['email', 'password', 'phone', 'first_name', 'last_name', 'resume', 'bio', 'address']
 
     CommonUtils.check_required_fields(required_fields, data)
 
@@ -24,6 +24,8 @@ def signup():
     first_name = data['first_name']
     last_name = data['last_name']
     resume = data['resume']
+    bio = data.get('bio')
+    address = data.get('address')
 
     if not RegexUtils.is_email_valid(email):
         raise ValidationException.EmailFormatError()
@@ -39,6 +41,12 @@ def signup():
 
     if not RegexUtils.is_url_valid(resume):
         raise ValidationException.InvalidResume()
+
+    if bio is not None and not type(bio) is str:
+        raise ValidationException.InvalidBio()
+
+    if address is not None and not type(address) is str:
+        raise ValidationException.InvalidAddress()
 
     if CommonUtils.find_user(email):
         raise ConflictException.EmailAlreadyExists()

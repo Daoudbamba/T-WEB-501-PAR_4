@@ -89,3 +89,24 @@ class InvalidStringValue(ValidationException):
 
 class InvalidUserID(ValidationException):
     default_message = "Invalid user ID"
+
+class InvalidCategoryName(ValidationException):
+    default_message = "Invalid category name"
+
+class InvalidCompanyName(ValidationException):
+    default_message = "Invalid company name"
+
+class InvalidBio(ValidationException):
+    default_message = "Invalid bio"
+
+class InvalidAddress(ValidationException):
+    default_message = "Invalid address"
+
+class InvalidWebsiteLink(ValidationException):
+    default_message = "Invalid website link"
+
+class InvalidLogoLink(ValidationException):
+    default_message = "Invalid logo link"
+
+class InvalidDescription(ValidationException):
+    default_message = "Invalid description"
