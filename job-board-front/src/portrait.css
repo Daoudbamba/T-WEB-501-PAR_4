@@ -1,0 +1,48 @@
+@media screen and (orientation: portrait) {
+    main {
+        margin: 5%;
+        height: 55%;
+        overflow: scroll;
+    }
+
+    header {
+        height: 7.5%;
+        margin-top: 2.5%;
+
+        h1 {
+            font-size: 4vw;
+            width: 20%;
+        }
+
+        div {
+            button {
+                height: 60%;
+            }
+        }
+
+        .list {
+            width: 90;
+            margin: 5%;
+        }
+    }
+
+    div.card {
+        margin: 1%;
+        margin-bottom: 5%;
+        width: 27%;
+
+        .presJob {
+            .nameJob {
+                font-size: 3vw;
+            }
+
+            .companyName {
+                font-size: 1.5vh;
+            }
+
+            .jobDate {
+                font-size: 1vh;
+            }
+        }
+    }
+}
