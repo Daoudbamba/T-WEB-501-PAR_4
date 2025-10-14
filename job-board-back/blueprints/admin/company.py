@@ -9,6 +9,7 @@ from decorators import require_admin_perms
 from extensions import make_pagination_response, make_response
 from response.exceptions import not_found as NotFoundException
 from response.exceptions import validation as ValidationException
+from response.exceptions import conflict as ConflictException
 from response.success.api_success import ApiSuccessResponseMessages
 
 company_admin_bp = Blueprint('company_admin_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/admin/company')
@@ -18,7 +19,7 @@ company_admin_bp = Blueprint('company_admin_bp', __name__, url_prefix=f'{cfg.FLA
 @require_admin_perms()
 def create_company():
     data = request.json
-    fields = ['name', 'address', 'website', 'logo', 'description']
+    fields = ['name', 'address', 'website', 'logo', 'description', 'siret']
     new_company_data = {}
 
     CommonUtils.check_required_fields(fields, data)
@@ -55,6 +56,7 @@ def get_company():
     for item in results:
         del item['address']
         del item['description']
+        del item['siret']
 
     return make_pagination_response(
         pagination.page,
@@ -83,6 +85,11 @@ def check_company_values(field, data):
     elif field == 'logo' and data[field] is not None:
         if not RegexUtils.is_url_valid(data[field]):
             raise ValidationException.InvalidLogoLink()
+    elif field == 'siret' and data[field] is not None:
+        if not RegexUtils.is_siret_valid(data[field]):
+            raise ValidationException.InvalidSiretNumber()
+        if Company.query.filter(siret=data[field]).first():
+            raise ConflictException.CompanyAlreadyRegistered()
     else:
         if data[field] is not None and not type(data[field]) is str:
             raise ValidationException.InvalidStringValue(field)
@@ -92,7 +99,7 @@ def check_company_values(field, data):
 @require_admin_perms()
 def update_company(id):
     data = request.json
-    fields = ['name', 'address', 'website', 'logo', 'description']
+    fields = ['name', 'address', 'website', 'logo', 'description', 'siret']
 
     company = CommonUtils.find_company(id)
 

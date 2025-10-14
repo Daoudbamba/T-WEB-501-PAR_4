@@ -73,6 +73,7 @@ class Company(db.Model, SerializerMixin):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     name = db.Column(db.String(cfg.COMPANY_NAME_LENGTH), nullable=False)
     address = db.Column(db.String(cfg.LINK_LENGTH), nullable=False)
+    siret = db.Column(db.String(cfg.SIRET_LENGTH), unique=True, nullable=False)
     website = db.Column(db.String(cfg.LINK_LENGTH), nullable=True)
     logo = db.Column(db.String(cfg.LINK_LENGTH), nullable=True)
     description = db.Column(db.Text)

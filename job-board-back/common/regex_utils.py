@@ -20,6 +20,7 @@ r"^(?=.{{{min_name_length},{max_name_length}}}$)[a-zA-ZÀ-ÖØ-öø-ÿ-]+(?:[ ']
     max_name_length=cfg.MAX_NAME_LENGTH
 ))
 url_regex = r'https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&\/=]*)'
+siret_regex = r'\d+'
 
 class RegexUtils:
     @staticmethod
@@ -81,6 +82,10 @@ class RegexUtils:
             return True
         except ValueError:
             return False
+
+    @staticmethod
+    def is_siret_valid(siret):
+        return re.match(siret_regex, siret)
 
     @staticmethod
     def is_int(value):

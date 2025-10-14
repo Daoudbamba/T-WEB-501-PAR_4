@@ -25,10 +25,11 @@ def get_job_offer():
 
     for item in results:
         item['company'] = CommonUtils.find_company(item['company_id']).to_dict()
-        item['category'] = CommonUtils.find_category(item['category_id'])
 
-        if item['category'] is not None:
-            item['category'] = item['category'].to_dict()
+        if item['category_id'] is not None:
+            item['category'] = CommonUtils.find_category(item['category_id']).to_dict()
+        else:
+            item['category'] = None
 
         #item['status'] = JobOfferStatus(item['status']).to_str()
         #item['contract_type'] = ContractType(item['contract_type']).to_str()
@@ -37,6 +38,7 @@ def get_job_offer():
         del item['category_id']
         del item['company']['address']
         del item['company']['description']
+        del item['company']['siret']
         del item['description']
         del item['status']
         del item['salary']
@@ -58,10 +60,11 @@ def get_job_offer_detail_logic(id: int, simple_version : bool = False):
     job_offer = job_offer.to_dict()
 
     job_offer['company'] = CommonUtils.find_company(job_offer['company_id']).to_dict()
-    job_offer['category'] = CommonUtils.find_category(job_offer['category_id'])
 
-    if job_offer['category'] is not None:
-        job_offer['category'] = job_offer['category'].to_dict()
+    if job_offer['category_id'] is not None:
+        job_offer['category'] = CommonUtils.find_category(job_offer['category_id']).to_dict()
+    else:
+        job_offer['category'] = None
 
     #job_offer['contract_type'] = ContractType(job_offer['contract_type']).to_str()
 
@@ -69,6 +72,7 @@ def get_job_offer_detail_logic(id: int, simple_version : bool = False):
     del job_offer['category_id']
     del job_offer['company']['address']
     del job_offer['company']['description']
+    del job_offer['company']['siret']
     del job_offer['status']
 
     if simple_version:

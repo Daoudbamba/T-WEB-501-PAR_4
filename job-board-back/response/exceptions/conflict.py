@@ -13,3 +13,6 @@ class PhoneAlreadyExists(ConflictException):
 
 class UserAlreadyApplied(ConflictException):
     default_message = "You have already applied for this job"
+
+class CompanyAlreadyRegistered(ConflictException):
+    default_message = "Company already registered with this siret"

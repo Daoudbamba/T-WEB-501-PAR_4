@@ -32,6 +32,7 @@ class Config:
     MAX_PASSWORD_LENGTH = int(get_env_variable('MAX_PASSWORD_LENGTH', default='32'))
     MIN_NAME_LENGTH = int(get_env_variable('MIN_NAME_LENGTH', default='1'))
     MAX_NAME_LENGTH = int(get_env_variable('MAX_NAME_LENGTH', default='100'))
+    SIRET_LENGTH = int(get_env_variable('SIRET_LENGTH', default='14'))
     TIME_LIMIT_EXPIRATION_ACCESS_TOKEN = int(get_env_variable('TIME_LIMIT_EXPIRATION_ACCESS_TOKEN', default='3600'))
     TIME_LIMIT_REFRESH_ACCESS_TOKEN = int(get_env_variable('TIME_LIMIT_REFRESH_ACCESS_TOKEN', default='900'))
     COMPANY_NAME = get_env_variable('COMPANY_NAME', default='Some company')

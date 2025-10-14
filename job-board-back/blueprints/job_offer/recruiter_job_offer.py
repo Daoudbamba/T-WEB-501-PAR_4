@@ -57,10 +57,11 @@ def get_recruiter_job_offer():
     results = [item.to_dict() for item in pagination.items]
 
     for item in results:
-        item['category'] = CommonUtils.find_category(item['category_id'])
 
-        if item['category'] is not None:
-            item['category'] = item['category'].to_dict()
+        if item['category_id'] is not None:
+            item['category'] = CommonUtils.find_category(item['category_id']).to_dict()
+        else:
+            item['category'] = None
         # item['contract_type'] = ContractType(item['contract_type']).to_str()
 
         del item['category_id']

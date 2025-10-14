@@ -110,3 +110,6 @@ class InvalidLogoLink(ValidationException):
 
 class InvalidDescription(ValidationException):
     default_message = "Invalid description"
+
+class InvalidSiretNumber(ValidationException):
+    default_message = "Invalid siret number"
