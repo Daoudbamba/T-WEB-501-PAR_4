@@ -1,0 +1,136 @@
+/* Manrope - Poppins - Megrim */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Megrim&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import "tailwindcss";
+
+@theme {
+    /* Colors */
+    --color-primary: #0D1B2A; /* Night blue */
+    --color-accent: #1B9AAA; /* Cyan blue */
+    --color-secondary: #1F2933; /* Black blue */
+    --color-light-text: #E5E5E5; /* Light gray */
+    --color-cta: #3ABEFF; /* Light blue */
+
+    /* Breakpoints */
+    --breakpoint-desktop: 66rem;
+
+    /* Animations */
+    --animate-slidein: slidein 0.8s ease-out forwards;
+
+    @keyframes slidein {
+        0% {
+            opacity: 0;
+            transform: translateX(-100%);
+        }
+        100% {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    --animate-appear: appear 1s ease-out forwards;
+
+    @keyframes appear {
+        0% {
+            opacity: 0;
+        }
+        100% {
+            opacity: 1;
+        }
+    }
+
+    --animate-marquee: marquee 30s linear infinite forwards;
+
+    @keyframes marquee {
+        0% {
+            transform: translateX(0%);
+        }
+        100% {
+            transform: translateX(-50%);
+        }
+    }
+}
+
+@layer components {
+    /* Fonts */
+    .header {
+        /* All screen */
+        font-family: 'Poppins', sans-serif;
+        font-size: var(--text-4xl);
+        font-weight: var(--font-weight-semibold);
+        font-style: normal;
+
+        /* Desktop */
+        @variant md {
+            font-size: var(--text-6xl);
+        }
+    }
+
+    .title {
+        /* All screen */
+        font-family: 'Poppins', sans-serif;
+        font-size: var(--text-xl);
+        font-weight: var(--font-weight-semibold);
+        font-style: normal;
+
+        /* Desktop */
+        @variant md {
+            font-size: var(--text-2xl);
+        }
+    }
+
+    .body-highlight {
+        /* All screen */
+        font-family: 'Manrope', sans-serif;
+        font-optical-sizing: auto;
+        font-weight: var(--font-weight-bold);
+        font-size: var(--text-base);
+
+        /* Desktop */
+        @variant md {
+            font-size: var(--text-xl);
+        }
+    }
+
+    .body {
+        font-family: 'Manrope', sans-serif;
+        font-optical-sizing: auto;
+        font-weight: var(--font-weight-normal);
+        font-size: var(--text-base);
+
+        /* Desktop */
+        @variant md {
+            font-size: var(--text-xl);
+        }
+    }
+
+    .logo {
+        font-family: 'Megrim', system-ui;
+        font-weight: var(--font-weight-normal);
+        font-style: normal;
+    }
+
+    /* Components */
+    .cta-button {
+        background-color: var(--color-cta);
+        color: var(--color-light-text);
+        border-radius: calc(infinity * 1px); /* Rounded full */
+        padding: calc(var(--spacing) * 4);
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        max-width: var(--container-3xs);
+
+        @variant xl {
+            padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
+        }
+
+        &:hover {
+            @media (hover: hover) {
+                background-color: var(--color-accent);
+            }
+        }
+    }
+}
+
+html {
+    scroll-behavior: smooth;
+}
