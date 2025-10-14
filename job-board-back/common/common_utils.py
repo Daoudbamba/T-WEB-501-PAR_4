@@ -14,8 +14,6 @@ class CommonUtils:
     def check_required_fields(fields, data):
         if not all(key in data for key in fields):
             raise ValidationException.MissingFields()
-        if len(fields) != len(data.keys()):
-            raise ValidationException.SomeFieldsNotSupported()
 
     # We can use the UUID parameter to search if a user exists with a identifier
     # Beside a existing one

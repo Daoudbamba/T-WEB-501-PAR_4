@@ -17,14 +17,13 @@ from response.success.api_success import ApiSuccessResponseMessages
 
 candidate_application_bp = Blueprint('candidate_application_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}')
 
-@candidate_application_bp.route('/application', methods=['POST'])
-def apply_to_job():
-    data = request.json
+
+def apply_to_job_logic(data, is_admin_request=False, send_notification=True):
     required_fields = ['job_offer_id']
-    user_uuid = request.current_user
     personal_info = None
     resume = None
     current_user = None
+    user_uuid = data.get('user_id') if is_admin_request else request.current_user
 
     if not user_uuid:
         required_fields.append('personal_info')
@@ -92,7 +91,14 @@ def apply_to_job():
     db.session.add(new_application)
     db.session.commit()
 
-    send_application_sent_mail([personal_info['email']], job_offer.title, company.name)
+    if send_notification:
+        send_application_sent_mail([personal_info['email']], job_offer.title, company.name)
+
+@candidate_application_bp.route('/application', methods=['POST'])
+def apply_to_job():
+    data = request.json
+
+    apply_to_job_logic(data)
 
     return ApiSuccessResponseMessages.APPLICATION_SENT_SUCCESSFUL.to_response()
 

@@ -3,6 +3,7 @@ from uuid import UUID
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
 
+from blueprints.application.candidate_application import apply_to_job_logic
 from blueprints.job_offer.candidate_job_offer import get_job_offer_detail_logic
 from common.common_utils import CommonUtils
 from common.config import Config as cfg
@@ -15,6 +16,20 @@ from response.exceptions import validation as ValidationException
 from response.success.api_success import ApiSuccessResponseMessages
 
 application_admin_bp = Blueprint('application_admin_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/admin/application')
+
+@application_admin_bp.route('', methods=['POST'])
+@jwt_required()
+@require_admin_perms()
+def create_application():
+    data = request.json
+
+    apply_to_job_logic(
+        data,
+        is_admin_request=True,
+        send_notification=data.get('send_notification', False)
+    )
+
+    return ApiSuccessResponseMessages.APPLICATION_SENT_SUCCESSFUL.to_response()
 
 @application_admin_bp.route('', methods=['GET'])
 @jwt_required()
