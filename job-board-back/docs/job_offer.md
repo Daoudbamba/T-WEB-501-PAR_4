@@ -13,6 +13,8 @@ Retourne une liste paginée des offres d'emploi actives.
 - **Query parameters :**
   - `page` (integer, défaut: 1) : Numéro de page
   - `limit` (integer, défaut: 10) : Nombre d'éléments par page
+  - `contract_type` (integer, optionnel) : Filtrer par type de contrat (0=PERMANENT, 1=FIXED_TERM, 2=INTERNSHIP, 3=FREELANCE)
+  - `category_id` (integer, optionnel) : Filtrer par catégorie d'emploi
 
 **Réponse :**
 - Liste paginée d'offres d'emploi triée par date de publication (plus récente en premier)
@@ -25,6 +27,7 @@ Retourne une liste paginée des offres d'emploi actives.
 **Remarques :**
 - Les offres inactives ne sont pas retournées
 - Les champs sensibles ou inutiles sont retirés de la réponse
+- Les filtres sont optionnels et peuvent être combinés
 
 ### 2. Détail d'une offre d'emploi
 
@@ -144,6 +147,11 @@ Permet à un recruteur de modifier une offre d'emploi de son entreprise.
 #### Liste paginée
 ```http
 GET /api/v1/job-offer?page=1&limit=10
+```
+
+#### Liste avec filtres
+```http
+GET /api/v1/job-offer?page=1&limit=10&contract_type=0&category_id=3
 ```
 
 #### Détail d'une offre
