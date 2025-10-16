@@ -5,6 +5,7 @@ from common.config import Config as cfg
 from database import db, JobOffer, JobOfferStatus, ContractType
 from extensions import make_pagination_response, make_response
 from response.exceptions import not_found as NotFoundException
+from response.exceptions import validation as ValidationException
 
 candidate_job_offer_bp = Blueprint('candidate_job_offer_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/job-offer')
 
@@ -12,12 +13,29 @@ candidate_job_offer_bp = Blueprint('candidate_job_offer_bp', __name__, url_prefi
 def get_job_offer():
     page = request.args.get('page', default=1, type=int)
     limit = request.args.get('limit', default=10, type=int)
+    contract_type = request.args.get('contract_type', type=int)
+    category_id = request.args.get('category_id', type=int)
+
+    try:
+        if contract_type is not None:
+            contract_type = ContractType(contract_type)
+    except ValueError:
+        raise ValidationException.InvalidContractType()
+
+    query = db.select(
+        JobOffer
+    ).filter(JobOffer.status == JobOfferStatus.ACTIVE)
+
+    if contract_type is not None:
+        query = query.filter(JobOffer.contract_type == contract_type)
+
+    if category_id is not None:
+        query = query.filter(JobOffer.category_id == category_id)
+
+    query = query.order_by(JobOffer.published_at.desc())
 
     pagination = db.paginate(
-        db.select(
-            JobOffer
-        ).filter(JobOffer.status == JobOfferStatus.ACTIVE)
-        .order_by(JobOffer.published_at.desc()),
+        query,
         page=page,
         per_page=limit,
         error_out=False
