@@ -29,18 +29,21 @@ def get_user():
             User
         ).order_by(User.created_at.desc()),
         page=page,
-        per_page=limit
+        per_page=limit,
+        error_out=False
     )
     results = [item.to_dict() for item in pagination.items]
 
     for item in results:
         if item['company_id'] is not None:
             item['company'] = CommonUtils.find_company(item['company_id']).to_dict()
-
-            del item['company_id']
+            
             del item['company']['address']
             del item['company']['description']
+        else:
+            item['company'] = None
 
+        del item['company_id']
         del item['password']
 
     return make_pagination_response(
@@ -67,10 +70,13 @@ def get_user_detail(user_id):
     if selected_user['company_id'] is not None:
         selected_user['company'] = CommonUtils.find_company(selected_user['company_id']).to_dict()
 
-        del selected_user['company_id']
+        
         del selected_user['company']['address']
         del selected_user['company']['description']
-
+    else:
+        selected_user['company'] = None
+    
+    del selected_user['company_id']
     del selected_user['password']
 
 
