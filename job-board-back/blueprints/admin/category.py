@@ -42,7 +42,8 @@ def get_category():
     pagination = db.paginate(
         db.select(Category),
         page=page,
-        per_page=limit
+        per_page=limit,
+        error_out=False
     )
 
     results = [item.to_dict() for item in pagination.items]

@@ -8,7 +8,7 @@ from response.exceptions import not_found as NotFoundException
 
 candidate_job_offer_bp = Blueprint('candidate_job_offer_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/job-offer')
 
-@candidate_job_offer_bp.route('')
+@candidate_job_offer_bp.route('', methods=['GET'])
 def get_job_offer():
     page = request.args.get('page', default=1, type=int)
     limit = request.args.get('limit', default=10, type=int)
@@ -19,7 +19,8 @@ def get_job_offer():
         ).filter(JobOffer.status == JobOfferStatus.ACTIVE)
         .order_by(JobOffer.published_at.desc()),
         page=page,
-        per_page=limit
+        per_page=limit,
+        error_out=False
     )
     results = [item.to_dict() for item in pagination.items]
 

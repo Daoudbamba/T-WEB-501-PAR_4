@@ -45,7 +45,8 @@ def get_recruiter_application():
     pagination = db.paginate(
         query.order_by(Application.applied_at.desc()),
         page=page,
-        per_page=limit
+        per_page=limit,
+        error_out=False
     )
     recruiter_applications.extend([application.to_dict() for application in pagination.items])
 

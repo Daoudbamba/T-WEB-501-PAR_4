@@ -43,7 +43,8 @@ def get_application():
             Application
         ).order_by(Application.applied_at.desc()),
         page=page,
-        per_page=limit
+        per_page=limit,
+        error_out=False
     )
     results = [item.to_dict() for item in pagination.items]
 
