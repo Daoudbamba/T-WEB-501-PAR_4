@@ -3,6 +3,7 @@ from uuid import UUID
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
 
+from blueprints.auth.signup import signup_logic
 from blueprints.user.profile import update_profile_logic, user_profile_fields, user_profile_fields_not_to_check
 from common.common_utils import CommonUtils
 from common.config import Config as cfg
@@ -16,6 +17,14 @@ from response.exceptions import permission as PermissionException
 from response.success.api_success import ApiSuccessResponseMessages
 
 user_admin_bp = Blueprint('user_admin_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/admin/user')
+
+@user_admin_bp.route('', methods=['POST'])
+@jwt_required()
+@require_admin_perms()
+def create_user():
+    data = request.json
+    signup_logic(data, is_admin_request=True)
+    return ApiSuccessResponseMessages.USER_CREATE_SUCCESSFUL.to_response()
 
 @user_admin_bp.route('', methods=['GET'])
 @jwt_required()
@@ -95,7 +104,7 @@ def update_user(user_id):
     update_profile_logic(
         {
             'all': [*user_profile_fields, 'password', 'is_admin', 'company_id'],
-            'not_to_check': [*user_profile_fields_not_to_check, 'password', 'is_admin'],
+            'not_to_check': [*user_profile_fields_not_to_check, 'password'],
         },
         data,
         user_id,

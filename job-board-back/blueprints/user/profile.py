@@ -17,7 +17,7 @@ from response.success.api_success import ApiSuccessResponseMessages
 profile_bp = Blueprint('profile_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/profile')
 
 user_profile_fields = ['email', 'phone', 'first_name', 'last_name', 'bio', 'address', 'resume']
-user_profile_fields_not_to_check = ['bio', 'address']
+user_profile_fields_not_to_check = []
 
 
 @profile_bp.route('')
@@ -59,10 +59,14 @@ def update_profile_logic(fields_data, data, selected_user_uuid, is_admin_request
     address = data.get('address')
     company_id = data.get('company_id') if is_admin_request else None
 
+    print(is_admin)
+
     same_fields = CommonUtils.check_if_no_change_made(all_fields, data, current_user.to_dict(), fields_not_to_check)
 
-    if same_fields:
-        raise ValidationException.SomeFieldDidNotChange(same_fields)
+    sent_fields = [field for field in all_fields if field in data and field not in fields_not_to_check]
+
+    if same_fields and len(same_fields) == len(sent_fields):
+        return
 
     if email:
         if CommonUtils.find_user(email, current_user_uuid):
