@@ -1,136 +1,56 @@
-/* Manrope - Poppins - Megrim */
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Megrim&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 @import "tailwindcss";
 
 @theme {
-    /* Colors */
-    --color-primary: #0D1B2A; /* Night blue */
-    --color-accent: #1B9AAA; /* Cyan blue */
-    --color-secondary: #1F2933; /* Black blue */
-    --color-light-text: #E5E5E5; /* Light gray */
-    --color-cta: #3ABEFF; /* Light blue */
+    /* Flowbite color palette */
+    --color-primary-50: #eff6ff;
+    --color-primary-100: #dbeafe;
+    --color-primary-200: #bfdbfe;
+    --color-primary-300: #93c5fd;
+    --color-primary-400: #60a5fa;
+    --color-primary-500: #3b82f6;
+    --color-primary-600: #2563eb;
+    --color-primary-700: #1d4ed8;
+    --color-primary-800: #1e40af;
+    --color-primary-900: #1e3a8a;
 
-    /* Breakpoints */
-    --breakpoint-desktop: 66rem;
+    --color-gray-50: #f9fafb;
+    --color-gray-100: #f3f4f6;
+    --color-gray-200: #e5e7eb;
+    --color-gray-300: #d1d5db;
+    --color-gray-400: #9ca3af;
+    --color-gray-500: #6b7280;
+    --color-gray-600: #4b5563;
+    --color-gray-700: #374151;
+    --color-gray-800: #1f2937;
+    --color-gray-900: #111827;
 
-    /* Animations */
-    --animate-slidein: slidein 0.8s ease-out forwards;
+    --color-red-50: #fef2f2;
+    --color-red-100: #fee2e2;
+    --color-red-200: #fecaca;
+    --color-red-300: #fca5a5;
+    --color-red-400: #f87171;
+    --color-red-500: #ef4444;
+    --color-red-600: #dc2626;
+    --color-red-700: #b91c1c;
+    --color-red-800: #991b1b;
+    --color-red-900: #7f1d1d;
 
-    @keyframes slidein {
-        0% {
-            opacity: 0;
-            transform: translateX(-100%);
-        }
-        100% {
-            opacity: 1;
-            transform: translateX(0);
-        }
-    }
-
-    --animate-appear: appear 1s ease-out forwards;
-
-    @keyframes appear {
-        0% {
-            opacity: 0;
-        }
-        100% {
-            opacity: 1;
-        }
-    }
-
-    --animate-marquee: marquee 30s linear infinite forwards;
-
-    @keyframes marquee {
-        0% {
-            transform: translateX(0%);
-        }
-        100% {
-            transform: translateX(-50%);
-        }
-    }
-}
-
-@layer components {
-    /* Fonts */
-    .header {
-        /* All screen */
-        font-family: 'Poppins', sans-serif;
-        font-size: var(--text-4xl);
-        font-weight: var(--font-weight-semibold);
-        font-style: normal;
-
-        /* Desktop */
-        @variant md {
-            font-size: var(--text-6xl);
-        }
-    }
-
-    .title {
-        /* All screen */
-        font-family: 'Poppins', sans-serif;
-        font-size: var(--text-xl);
-        font-weight: var(--font-weight-semibold);
-        font-style: normal;
-
-        /* Desktop */
-        @variant md {
-            font-size: var(--text-2xl);
-        }
-    }
-
-    .body-highlight {
-        /* All screen */
-        font-family: 'Manrope', sans-serif;
-        font-optical-sizing: auto;
-        font-weight: var(--font-weight-bold);
-        font-size: var(--text-base);
-
-        /* Desktop */
-        @variant md {
-            font-size: var(--text-xl);
-        }
-    }
-
-    .body {
-        font-family: 'Manrope', sans-serif;
-        font-optical-sizing: auto;
-        font-weight: var(--font-weight-normal);
-        font-size: var(--text-base);
-
-        /* Desktop */
-        @variant md {
-            font-size: var(--text-xl);
-        }
-    }
-
-    .logo {
-        font-family: 'Megrim', system-ui;
-        font-weight: var(--font-weight-normal);
-        font-style: normal;
-    }
-
-    /* Components */
-    .cta-button {
-        background-color: var(--color-cta);
-        color: var(--color-light-text);
-        border-radius: calc(infinity * 1px); /* Rounded full */
-        padding: calc(var(--spacing) * 4);
-        cursor: pointer;
-        transition: all 0.2s ease-in-out;
-        max-width: var(--container-3xs);
-
-        @variant xl {
-            padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6);
-        }
-
-        &:hover {
-            @media (hover: hover) {
-                background-color: var(--color-accent);
-            }
-        }
-    }
+    --color-green-50: #f0fdf4;
+    --color-green-100: #dcfce7;
+    --color-green-200: #bbf7d0;
+    --color-green-300: #86efac;
+    --color-green-400: #4ade80;
+    --color-green-500: #22c55e;
+    --color-green-600: #16a34a;
+    --color-green-700: #15803d;
+    --color-green-800: #166534;
+    --color-green-900: #14532d;
 }
 
 html {
     scroll-behavior: smooth;
+}
+
+body {
+    @apply bg-gray-900;
 }

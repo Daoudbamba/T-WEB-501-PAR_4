@@ -139,8 +139,10 @@ class CommonUtils:
         nb_changes = 0
         same_fields = CommonUtils.check_if_no_change_made(fields, new_data, sql_instance.to_dict())
 
-        if same_fields:
-            raise ValidationException.SomeFieldDidNotChange(same_fields)
+        sent_fields = [field for field in fields if field in new_data]
+
+        if same_fields and len(same_fields) == len(sent_fields):
+            return
 
         for field in fields:
             if field not in new_data:

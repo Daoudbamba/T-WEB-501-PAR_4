@@ -1,18 +1,35 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 
-import Index from "scenes/Dashboard/Index/Index";
+import { AuthProvider } from "./contexts/AuthContext";
+import { PrivateRoute } from "./components/PrivateRoute/PrivateRoute";
 import Dashboard from "./scenes/Dashboard/Dashboard";
+import Index from "scenes/Dashboard/Index/Index";
+import Users from "scenes/Dashboard/Users/Users";
+import Login from "./scenes/Login/Login";
 
 function App() {
-
   return (
-      <Router>
+    <Router>
+      <AuthProvider>
         <Routes>
-            <Route path="/" element={<Dashboard />}>
-                <Route index element={<Index />} />
-            </Route>
+          {/* Public route - Login */}
+          <Route path="/login" element={<Login />} />
+
+          {/* Protected routes - Dashboard */}
+          <Route
+            path="/"
+            element={
+              <PrivateRoute>
+                <Dashboard />
+              </PrivateRoute>
+            }
+          >
+            <Route index element={<Index />} />
+            <Route path="users" element={<Users />} />
+          </Route>
         </Routes>
-      </Router>
+      </AuthProvider>
+    </Router>
   )
 }
 
