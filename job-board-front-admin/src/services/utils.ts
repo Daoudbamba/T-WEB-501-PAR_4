@@ -1,9 +1,9 @@
 enum RequestMethod {
     GET = 'GET',
     POST = 'POST',
+    PUT = 'PUT',
+    DELETE = 'DELETE',
 }
-
-
 
 async function makeRequest(method : RequestMethod, url : string, body = {}) {
     const response = await fetch(url, {
@@ -12,7 +12,8 @@ async function makeRequest(method : RequestMethod, url : string, body = {}) {
             'Content-Type': "application/json",
         },
         mode: 'cors',
-        body: method !== 'GET' ? JSON.stringify(body) : null,
+        credentials: 'include', // Important for cookies (admin auth)
+        body: method !== 'GET' && method !== 'DELETE' ? JSON.stringify(body) : null,
     });
 
     return response;
