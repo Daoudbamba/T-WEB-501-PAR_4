@@ -50,6 +50,9 @@ class ApiSuccessResponseMessages:
     JOB_OFFER_CREATION_SUCCESSFUL = SuccessResponse(
         message="Job Offer creation completed."
     )
+    JOB_OFFER_DELETE_SUCCESSFUL = SuccessResponse(
+        message="Job Offer deletion completed."
+    )
     USER_CREATE_SUCCESSFUL = SuccessResponse(
         message="User creation completed."
     )

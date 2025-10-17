@@ -31,7 +31,5 @@ def protected():
     print(request.headers)
     print(request.data)
     current_user = request.current_user
-    print(CommonUtils.find_user("chris@snowsky-dev.com", UUID(current_user)))
-    send_password_change_mail(["chris@snowsky-dev.com"])
 
     return jsonify({'message': 'Protected route accessed by ' + current_user})
