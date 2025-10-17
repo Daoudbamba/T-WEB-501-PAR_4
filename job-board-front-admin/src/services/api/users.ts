@@ -50,7 +50,7 @@ export async function fetchUserById(userId: string): Promise<User> {
   }
 
   const data = await response.json()
-  return data.data || data
+  return data
 }
 
 export async function updateUser(

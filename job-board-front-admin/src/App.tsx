@@ -5,6 +5,7 @@ import { PrivateRoute } from "./components/PrivateRoute/PrivateRoute";
 import Dashboard from "./scenes/Dashboard/Dashboard";
 import Index from "scenes/Dashboard/Index/Index";
 import Users from "scenes/Dashboard/Users/Users";
+import Applications from "scenes/Dashboard/Applications/Applications";
 import Login from "./scenes/Login/Login";
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
           >
             <Route index element={<Index />} />
             <Route path="users" element={<Users />} />
+            <Route path="applications" element={<Applications />} />
           </Route>
         </Routes>
       </AuthProvider>

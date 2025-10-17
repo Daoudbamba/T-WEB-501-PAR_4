@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
@@ -7,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select } from "@/components/ui/select"
 import { useCompanies } from "@/hooks/useCompanies"
+import { useScrollToError } from "@/hooks/useScrollToError"
 
 // Validation schema for edit mode (password optional)
 const userEditSchema = z.object({
@@ -39,14 +41,16 @@ interface UserFormProps {
 
 export function UserForm({ user, onSubmit, onCancel, isLoading, error }: UserFormProps) {
   const isEditMode = !!user
+  const formRef = useScrollToError(error)
 
   // Fetch companies for the select dropdown
   const { data: companiesData, isLoading: companiesLoading } = useCompanies({ limit: 1000 })
-  const companies = companiesData?.result || []
+  const companies = useMemo(() => companiesData?.result || [], [companiesData])
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<UserFormValues>({
     resolver: zodResolver(isEditMode ? userEditSchema : userCreateSchema),
@@ -76,8 +80,16 @@ export function UserForm({ user, onSubmit, onCancel, isLoading, error }: UserFor
         },
   })
 
+  // Fix issue with selected value not show on first load of page
+  useEffect(() => {
+    if (user && !companiesLoading && companies.length > 0) {
+      const companyId = user.company?.id.toString() || ""
+      setValue("company_id", companyId)
+    }
+  }, [user, companiesLoading, companies, setValue])
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {error && (
         <div className="p-4 text-sm text-red-400 rounded-lg bg-red-900/20 border border-red-900/50">
           {error}
