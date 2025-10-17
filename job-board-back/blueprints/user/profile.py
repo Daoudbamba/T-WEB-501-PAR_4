@@ -20,17 +20,38 @@ user_profile_fields = ['email', 'phone', 'first_name', 'last_name', 'bio', 'addr
 user_profile_fields_not_to_check = []
 
 
+def get_user_detail_logic(user_id):
+    if not RegexUtils.is_uuid_valid(user_id):
+        raise ValidationException.InvalidUserID()
+
+    selected_user = CommonUtils.find_user_by_uuid(UUID(user_id))
+
+    if not selected_user:
+        raise NotFoundException.UserNotFound()
+
+    selected_user = selected_user.to_dict()
+
+    if selected_user['company_id'] is not None:
+        selected_user['company'] = CommonUtils.find_company(selected_user['company_id']).to_dict()
+
+        
+        del selected_user['company']['address']
+        del selected_user['company']['description']
+        del selected_user['company']['siret']
+        del selected_user['company']['created_at']
+        del selected_user['company']['modified_at']
+    else:
+        selected_user['company'] = None
+    
+    del selected_user['company_id']
+    del selected_user['password']
+
+    return selected_user
+
 @profile_bp.route('')
 @jwt_required()
 def get_profile():
-    user = CommonUtils.find_user_by_uuid(UUID(request.current_user))
-
-    if not user:
-        raise NotFoundException.UserNotFound()
-
-    user = user.to_dict()
-    del user['is_admin']
-    del user['password']
+    user = get_user_detail_logic(user_id=request.current_user)
 
     return make_response(user)
 

@@ -1,3 +1,5 @@
+from functools import partial
+
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
 
@@ -79,7 +81,9 @@ def get_company_detail(id):
 
     return make_response(company)
 
-def check_company_values(field, data):
+def check_company_values(field, data, company_id : int = None):
+    if data[field] == "":
+            data[field] = None
     if field == 'website' and data[field] is not None:
         if not RegexUtils.is_url_valid(data[field]):
             raise ValidationException.InvalidWebsiteLink()
@@ -87,9 +91,9 @@ def check_company_values(field, data):
         if not RegexUtils.is_url_valid(data[field]):
             raise ValidationException.InvalidLogoLink()
     elif field == 'siret' and data[field] is not None:
-        if not RegexUtils.is_siret_valid(data[field]):
+        if not RegexUtils.is_siret_valid(data[field]) or len(data[field]) != 14:
             raise ValidationException.InvalidSiretNumber()
-        if Company.query.filter(siret=data[field]).first():
+        if CommonUtils.find_company_by_siret(data[field], company_id):
             raise ConflictException.CompanyAlreadyRegistered()
     else:
         if data[field] is not None and not type(data[field]) is str:
@@ -106,12 +110,14 @@ def update_company(id):
 
     if not company:
         raise NotFoundException.CompanyNotFound()
+    
+    check_func = partial(check_company_values, company_id=id)
 
     CommonUtils.update_sql_instance(
         fields,
         data,
         company,
-        check_company_values
+        check_func
     )
 
     db.session.commit()
