@@ -72,8 +72,13 @@ def get_job_offer():
     )
 
 
-def get_job_offer_detail_logic(id: int, simple_version : bool = False):
-    job_offer = JobOffer.query.filter(JobOffer.status == JobOfferStatus.ACTIVE, JobOffer.id == id).first()
+def get_job_offer_detail_logic(id: int, simple_version : bool = False, is_admin_requst : bool = False):
+    query = JobOffer.query.filter(JobOffer.id == id)
+
+    if not is_admin_requst:
+        query = query.filter(JobOffer.status == JobOfferStatus.ACTIVE)
+    
+    job_offer = query.first()
 
     if not job_offer:
         raise NotFoundException.JobOfferNotFound()

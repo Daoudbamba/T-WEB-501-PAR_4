@@ -63,9 +63,6 @@ def get_application():
         del item['candidate_id']
         del item['job_offer_id']
         del item['cover_letter']
-        del item['personal_info']['address']
-        del item['personal_info']['phone']
-        del item['resume']
 
     return make_pagination_response(
         pagination.page,
@@ -113,9 +110,17 @@ def check_application_values(field, data):
         if data[field] is not None:
             if not RegexUtils.is_uuid_valid(data[field]):
                 raise ValidationException.InvalidUserID()
-            if not CommonUtils.find_user_by_uuid(UUID(data[field])):
+            current_user = CommonUtils.find_user_by_uuid(UUID(data[field]))
+            if not current_user:
                 raise NotFoundException.UserNotFound()
             data[field] = UUID(data[field])
+            data['personal_info'] = {
+                'first_name': current_user.first_name,
+                'last_name': current_user.last_name,
+                'address': current_user.address if current_user.address is not None else '',
+                'phone': current_user.phone,
+                'email': current_user.email,
+            }
     elif field == 'status':
         try:
             status = ApplicationStatus(data[field])

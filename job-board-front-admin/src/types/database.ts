@@ -1,28 +1,23 @@
-// Enums matching Python backend
 export enum ContractType {
-  PERMANENT = "PERMANENT",
-  FIXED_TERM = "FIXED_TERM",
-  INTERNSHIP = "INTERNSHIP",
-  FREELANCE = "FREELANCE",
+  PERMANENT = 0,
+  FIXED_TERM = 1,
+  INTERNSHIP = 2,
+  FREELANCE = 3,
 }
 
 export enum JobOfferStatus {
-  ACTIVE = "ACTIVE",
-  EXPIRED = "EXPIRED",
-  SUSPENDED = "SUSPENDED",
+  ACTIVE = 0,
+  EXPIRED = 1,
+  SUSPENDED = 2,
 }
 
 export enum ApplicationStatus {
-  PENDING = "PENDING",
-  ACCEPTED = "ACCEPTED",
-  REJECTED = "REJECTED",
+  PENDING = 0,
+  ACCEPTED = 1,
+  REJECTED = 2,
 }
 
-export enum TokenType {
-  PASSWORD_RESET = "PASSWORD_RESET",
-}
 
-// Base types
 export interface User {
   id: string
   first_name: string
@@ -36,7 +31,7 @@ export interface User {
   address?: string
   resume: string
   company_id?: number
-  company?: Company // Nested company object when populated by API
+  company?: Company // For api only, because it can appears when data requested
 }
 
 export interface Company {
@@ -68,8 +63,8 @@ export interface JobOffer {
   status: JobOfferStatus
   category_id?: number
   company_id: number
-  category?: Category
-  company?: Company
+  category?: Category // For api only, because it can appears when data requested
+  company?: Company // For api only, because it can appears when data requested
 }
 
 export interface Application {
@@ -82,18 +77,10 @@ export interface Application {
   applied_at: string
   personal_info: Record<string, any>
   candidate?: User
-  job_offer?: JobOffer
+  job_offer?: JobOffer // For api only, because it can appears when data requested
 }
 
-export interface ExpiredToken {
-  id: number
-  token: string
-  created_at: string
-  type: TokenType
-  user_id?: string
-}
-
-// Pagination types
+// For pagination only
 export interface PaginationResponse<T> {
   page: number
   limit: number

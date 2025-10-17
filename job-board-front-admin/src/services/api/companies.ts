@@ -36,7 +36,7 @@ export async function fetchCompanyById(companyId: number): Promise<Company> {
   }
 
   const data = await response.json()
-  return data.data || data
+  return data
 }
 
 export async function createCompany(companyData: Partial<Company>): Promise<void> {

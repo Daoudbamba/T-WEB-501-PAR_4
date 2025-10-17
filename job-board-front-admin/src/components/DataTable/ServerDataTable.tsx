@@ -60,13 +60,13 @@ export function ServerDataTable<TData, TValue>({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
-    manualPagination: true, // Server-side pagination
+    manualPagination: true,
     pageCount,
     state: {
       sorting,
       columnFilters,
       pagination: {
-        pageIndex: page - 1, // TanStack Table uses 0-based index
+        pageIndex: page - 1, // Start at 0
         pageSize,
       },
     },

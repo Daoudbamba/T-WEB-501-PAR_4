@@ -12,7 +12,7 @@ async function makeRequest(method : RequestMethod, url : string, body = {}) {
             'Content-Type': "application/json",
         },
         mode: 'cors',
-        credentials: 'include', // Important for cookies (admin auth)
+        credentials: 'include', // Important for cookies
         body: method !== 'GET' && method !== 'DELETE' ? JSON.stringify(body) : null,
     });
 

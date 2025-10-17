@@ -81,12 +81,20 @@ def apply_to_job_logic(data, is_admin_request=False, send_notification=True):
     if current_user and CommonUtils.check_if_user_already_applied(job_offer_id=job_offer.id, user_id=current_user.id):
         raise ConflictException.UserAlreadyApplied()
 
+    status = ApplicationStatus.PENDING
+    if is_admin_request and 'status' in data:
+        try:
+            status = ApplicationStatus(data['status'])
+        except ValueError:
+            raise ValidationException.InvalidApplicationStatus()
+
     new_application = Application(
         candidate_id=UUID(user_uuid) if user_uuid is not None else None,
         cover_letter=cover_letter,
         job_offer_id=job_offer_id,
         resume=resume,
-        personal_info=personal_info
+        personal_info=personal_info,
+        status=status
     )
     db.session.add(new_application)
     db.session.commit()
