@@ -77,7 +77,7 @@ class CommonUtils:
         return job_offers
 
     @staticmethod
-    def find_candidate_application(job_offer_id: [int], id : int):
+    def find_candidate_application(job_offer_id: list[int], id : int):
         return Application.query.filter(
             Application.job_offer_id.in_(job_offer_id), Application.id == id
         ).first()
