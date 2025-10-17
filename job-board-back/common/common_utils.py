@@ -39,6 +39,15 @@ class CommonUtils:
     @staticmethod
     def find_company(id : int):
         return Company.query.get(id)
+    
+    @staticmethod
+    def find_company_by_siret(siret : str, company_id : int = None):
+        query = Company.query.filter(Company.siret == siret)
+
+        if company_id is not None:
+            query = query.filter(Company.id != company_id)
+        
+        return query.first()
 
     @staticmethod
     def find_category(id: int):

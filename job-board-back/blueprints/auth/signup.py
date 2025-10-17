@@ -13,11 +13,7 @@ from response.success.api_success import ApiSuccessResponseMessages
 signup_bp = Blueprint('signup_bp', __name__, url_prefix=f'{cfg.FLASK_URL_PREFIX}/auth/signup')
 
 
-def signup_logic(data, is_admin_request=False):
-    """
-    Logique de création d'utilisateur réutilisable
-    Si is_admin_request=True, permet de définir is_admin et company_id
-    """
+def signup_logic(data, is_admin_request=False):    
     required_fields = ['email', 'password', 'phone', 'first_name', 'last_name', 'resume']
 
     CommonUtils.check_required_fields(required_fields, data)
@@ -35,7 +31,6 @@ def signup_logic(data, is_admin_request=False):
 
     print(is_admin)
 
-    # Validations
     if not RegexUtils.is_email_valid(email):
         raise ValidationException.EmailFormatError()
 
@@ -65,14 +60,12 @@ def signup_logic(data, is_admin_request=False):
             if not CommonUtils.find_company(company_id):
                 raise NotFoundException.CompanyNotFound()
 
-    # Check for existing user
     if CommonUtils.find_user(email):
         raise ConflictException.EmailAlreadyExists()
 
     if CommonUtils.find_user(phone):
         raise ConflictException.PhoneAlreadyExists()
 
-    # Create user
     new_user = User(
         email=email,
         password=generate_password_hash(password),

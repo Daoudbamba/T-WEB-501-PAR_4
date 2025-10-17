@@ -4,7 +4,7 @@ from flask import Blueprint, request
 from flask_jwt_extended import jwt_required
 
 from blueprints.auth.signup import signup_logic
-from blueprints.user.profile import update_profile_logic, user_profile_fields, user_profile_fields_not_to_check
+from blueprints.user.profile import update_profile_logic, get_user_detail_logic, user_profile_fields, user_profile_fields_not_to_check
 from common.common_utils import CommonUtils
 from common.config import Config as cfg
 from common.regex_utils import RegexUtils
@@ -66,28 +66,7 @@ def get_user():
 @jwt_required()
 @require_admin_perms()
 def get_user_detail(user_id):
-    if not RegexUtils.is_uuid_valid(user_id):
-        raise ValidationException.InvalidUserID()
-
-    selected_user = CommonUtils.find_user_by_uuid(UUID(user_id))
-
-    if not selected_user:
-        raise NotFoundException.UserNotFound()
-
-    selected_user = selected_user.to_dict()
-
-    if selected_user['company_id'] is not None:
-        selected_user['company'] = CommonUtils.find_company(selected_user['company_id']).to_dict()
-
-        
-        del selected_user['company']['address']
-        del selected_user['company']['description']
-    else:
-        selected_user['company'] = None
-    
-    del selected_user['company_id']
-    del selected_user['password']
-
+    selected_user = get_user_detail_logic(user_id=user_id)
 
     return make_response(selected_user)
 
