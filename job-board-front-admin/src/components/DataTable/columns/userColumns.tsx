@@ -1,14 +1,17 @@
 import { ColumnDef } from "@tanstack/react-table"
 import { User } from "@/types/database"
 import { Button } from "@/components/ui/button"
-import { Pencil, Trash2 } from "lucide-react"
+import {Edit, Trash2} from "lucide-react"
 
-interface UserColumnActions {
+interface UserActionsProps {
   onEdit: (user: User) => void
   onDelete: (user: User) => void
 }
 
-export function getUserColumns(actions: UserColumnActions): ColumnDef<User>[] {
+export function getUserColumns({
+ onEdit,
+ onDelete,
+}: UserActionsProps): ColumnDef<User>[] {
   return [
     {
       accessorKey: "first_name",
@@ -61,30 +64,24 @@ export function getUserColumns(actions: UserColumnActions): ColumnDef<User>[] {
       id: "actions",
       header: "Actions",
       cell: ({ row }) => {
-        const user = row.original
         return (
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={(e) => {
-                e.stopPropagation()
-                actions.onEdit(user)
-              }}
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={(e) => {
-                e.stopPropagation()
-                actions.onDelete(user)
-              }}
-            >
-              <Trash2 className="h-4 w-4 text-red-500" />
-            </Button>
-          </div>
+            <div className="flex gap-2">
+              <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onEdit(row.original)}
+              >
+                <Edit className="h-4 w-4"/>
+              </Button>
+              <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onDelete(row.original)}
+                  className="h-8 w-8 p-0"
+              >
+                <Trash2 className="h-4 w-4 text-red-500"/>
+              </Button>
+            </div>
         )
       },
     },

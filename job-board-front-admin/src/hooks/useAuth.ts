@@ -43,9 +43,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: logout,
     onSuccess: () => {
-      // Clear all queries
       queryClient.clear()
-      // Rediriger vers la page de login
       navigate("/login")
     },
   })
