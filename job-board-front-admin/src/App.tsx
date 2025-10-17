@@ -6,17 +6,19 @@ import Dashboard from "./scenes/Dashboard/Dashboard";
 import Index from "scenes/Dashboard/Index/Index";
 import Users from "scenes/Dashboard/Users/Users";
 import Applications from "scenes/Dashboard/Applications/Applications";
+import Categories from "scenes/Dashboard/Categories/Categories";
 import Login from "./scenes/Login/Login";
+import NotFound from "./scenes/NotFound/NotFound";
 
 function App() {
   return (
     <Router>
       <AuthProvider>
         <Routes>
-          {/* Public route - Login */}
+          {/* Public route */}
           <Route path="/login" element={<Login />} />
 
-          {/* Protected routes - Dashboard */}
+          {/* Protected routes */}
           <Route
             path="/"
             element={
@@ -28,7 +30,11 @@ function App() {
             <Route index element={<Index />} />
             <Route path="users" element={<Users />} />
             <Route path="applications" element={<Applications />} />
+            <Route path="categories" element={<Categories />} />
           </Route>
+
+          {/* Catch all unknown routes */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </AuthProvider>
     </Router>
