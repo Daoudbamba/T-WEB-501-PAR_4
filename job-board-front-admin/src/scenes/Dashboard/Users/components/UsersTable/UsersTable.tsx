@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog"
 import { UserForm, UserFormValues } from "../UserForm/UserForm"
-import { useUsers, useCreateUser, useUpdateUser, useDeleteUser } from "@/hooks/useUsers"
+import { useUsers, useUser, useCreateUser, useUpdateUser, useDeleteUser } from "@/hooks/useUsers"
 import { User } from "@/types/database"
 
 function UsersTable() {
@@ -21,24 +21,27 @@ function UsersTable() {
 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
-  const [selectedUser, setSelectedUser] = useState<User | null>(null)
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
+  const [userToDelete, setUserToDelete] = useState<User | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+
+  const { data: selectedUserDetails, isLoading: isLoadingUserDetails } = useUser(selectedUserId || "")
 
 
   const handleCreate = () => {
-    setSelectedUser(null)
+    setSelectedUserId(null)
     setFormError(null)
     setIsEditDialogOpen(true)
   }
 
   const handleEdit = (user: User) => {
-    setSelectedUser(user)
+    setSelectedUserId(user.id)
     setFormError(null)
     setIsEditDialogOpen(true)
   }
 
   const handleDelete = (user: User) => {
-    setSelectedUser(user)
+    setUserToDelete(user)
     setIsDeleteDialogOpen(true)
   }
 
@@ -52,9 +55,9 @@ function UsersTable() {
         company_id: formData.company_id ? parseInt(formData.company_id) : undefined,
       }
 
-      if (selectedUser) {
+      if (selectedUserId) {
         await updateUserMutation.mutateAsync({
-          userId: selectedUser.id,
+          userId: selectedUserId,
           data: userData,
         })
       } else {
@@ -68,7 +71,7 @@ function UsersTable() {
       }
 
       setIsEditDialogOpen(false)
-      setSelectedUser(null)
+      setSelectedUserId(null)
       setFormError(null)
     } catch (error: any) {
       const errorMessage = error?.message || "An error occurred while saving the user"
@@ -78,12 +81,12 @@ function UsersTable() {
   }
 
   const handleDeleteConfirm = async () => {
-    if (!selectedUser) return
+    if (!userToDelete) return
 
     try {
-      await deleteUserMutation.mutateAsync(selectedUser.id)
+      await deleteUserMutation.mutateAsync(userToDelete.id)
       setIsDeleteDialogOpen(false)
-      setSelectedUser(null)
+      setUserToDelete(null)
     } catch (error) {
       console.error("Failed to delete user:", error)
     }
@@ -132,20 +135,24 @@ function UsersTable() {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {selectedUser ? "Edit User" : "Create User"}
+              {selectedUserId ? "Edit User" : "Create User"}
             </DialogTitle>
           </DialogHeader>
-          <UserForm
-            user={selectedUser}
-            onSubmit={handleFormSubmit}
-            onCancel={() => {
-              setIsEditDialogOpen(false)
-              setSelectedUser(null)
-              setFormError(null)
-            }}
-            isLoading={selectedUser ? updateUserMutation.isPending : createUserMutation.isPending}
-            error={formError}
-          />
+          {isLoadingUserDetails && selectedUserId ? (
+            <div className="p-4 text-center text-gray-400">Loading user details...</div>
+          ) : (
+            <UserForm
+              user={selectedUserId ? selectedUserDetails : null}
+              onSubmit={handleFormSubmit}
+              onCancel={() => {
+                setIsEditDialogOpen(false)
+                setSelectedUserId(null)
+                setFormError(null)
+              }}
+              isLoading={selectedUserId ? updateUserMutation.isPending : createUserMutation.isPending}
+              error={formError}
+            />
+          )}
         </DialogContent>
       </Dialog>
 
@@ -154,14 +161,14 @@ function UsersTable() {
         onOpenChange={setIsDeleteDialogOpen}
         title="Delete User"
         description={
-          selectedUser
-            ? `Are you sure you want to delete ${selectedUser.first_name} ${selectedUser.last_name}? This action cannot be undone.`
+          userToDelete
+            ? `Are you sure you want to delete ${userToDelete.first_name} ${userToDelete.last_name}? This action cannot be undone.`
             : ""
         }
         onConfirm={handleDeleteConfirm}
         onCancel={() => {
           setIsDeleteDialogOpen(false)
-          setSelectedUser(null)
+          setUserToDelete(null)
         }}
         isLoading={deleteUserMutation.isPending}
         confirmText="Delete"

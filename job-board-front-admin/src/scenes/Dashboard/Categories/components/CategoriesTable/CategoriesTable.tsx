@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog"
 import { CategoryForm, CategoryFormValues } from "../CategoryForm/CategoryForm"
-import { useCategories, useCreateCategory, useUpdateCategory, useDeleteCategory } from "@/hooks/useCategories"
+import { useCategories, useCategory, useCreateCategory, useUpdateCategory, useDeleteCategory } from "@/hooks/useCategories"
 import { Category } from "@/types/database"
 
 export function CategoriesTable() {
@@ -14,7 +14,8 @@ export function CategoriesTable() {
   const [pageSize] = useState(10)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
-  const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
+  const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
 
   const { data, isLoading, error } = useCategories({ page, limit: pageSize })
@@ -22,20 +23,22 @@ export function CategoriesTable() {
   const updateMutation = useUpdateCategory()
   const deleteMutation = useDeleteCategory()
 
+  const { data: selectedCategoryDetails, isLoading: isLoadingCategoryDetails } = useCategory(selectedCategoryId || -1)
+
   const handleCreate = () => {
-    setSelectedCategory(null)
+    setSelectedCategoryId(null)
     setFormError(null)
     setIsEditDialogOpen(true)
   }
 
   const handleEdit = (category: Category) => {
-    setSelectedCategory(category)
+    setSelectedCategoryId(category.id)
     setFormError(null)
     setIsEditDialogOpen(true)
   }
 
   const handleDelete = (category: Category) => {
-    setSelectedCategory(category)
+    setCategoryToDelete(category)
     setIsDeleteDialogOpen(true)
   }
 
@@ -43,9 +46,9 @@ export function CategoriesTable() {
     setFormError(null)
 
     try {
-      if (selectedCategory) {
+      if (selectedCategoryId) {
         await updateMutation.mutateAsync({
-          categoryId: selectedCategory.id,
+          categoryId: selectedCategoryId,
           data: formData,
         })
       } else {
@@ -53,7 +56,7 @@ export function CategoriesTable() {
       }
 
       setIsEditDialogOpen(false)
-      setSelectedCategory(null)
+      setSelectedCategoryId(null)
       setFormError(null)
     } catch (error: any) {
       const errorMessage = error?.message || "An error occurred while saving the category"
@@ -63,12 +66,12 @@ export function CategoriesTable() {
   }
 
   const handleDeleteConfirm = async () => {
-    if (!selectedCategory) return
+    if (!categoryToDelete) return
 
     try {
-      await deleteMutation.mutateAsync(selectedCategory.id)
+      await deleteMutation.mutateAsync(categoryToDelete.id)
       setIsDeleteDialogOpen(false)
-      setSelectedCategory(null)
+      setCategoryToDelete(null)
     } catch (error) {
       console.error("Failed to delete category:", error)
     }
@@ -117,20 +120,24 @@ export function CategoriesTable() {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {selectedCategory ? "Edit Category" : "Create Category"}
+              {selectedCategoryId ? "Edit Category" : "Create Category"}
             </DialogTitle>
           </DialogHeader>
-          <CategoryForm
-            category={selectedCategory}
-            onSubmit={handleFormSubmit}
-            onCancel={() => {
-              setIsEditDialogOpen(false)
-              setSelectedCategory(null)
-              setFormError(null)
-            }}
-            isLoading={selectedCategory ? updateMutation.isPending : createMutation.isPending}
-            error={formError}
-          />
+          {isLoadingCategoryDetails && selectedCategoryId ? (
+            <div className="p-4 text-center text-gray-400">Loading category details...</div>
+          ) : (
+            <CategoryForm
+              category={selectedCategoryId ? selectedCategoryDetails : null}
+              onSubmit={handleFormSubmit}
+              onCancel={() => {
+                setIsEditDialogOpen(false)
+                setSelectedCategoryId(null)
+                setFormError(null)
+              }}
+              isLoading={selectedCategoryId ? updateMutation.isPending : createMutation.isPending}
+              error={formError}
+            />
+          )}
         </DialogContent>
       </Dialog>
 
@@ -139,14 +146,14 @@ export function CategoriesTable() {
         onOpenChange={setIsDeleteDialogOpen}
         title="Delete Category"
         description={
-          selectedCategory
-            ? `Are you sure you want to delete "${selectedCategory.name}"? This action cannot be undone.`
+          categoryToDelete
+            ? `Are you sure you want to delete "${categoryToDelete.name}"? This action cannot be undone.`
             : ""
         }
         onConfirm={handleDeleteConfirm}
         onCancel={() => {
           setIsDeleteDialogOpen(false)
-          setSelectedCategory(null)
+          setCategoryToDelete(null)
         }}
         isLoading={deleteMutation.isPending}
         confirmText="Delete"

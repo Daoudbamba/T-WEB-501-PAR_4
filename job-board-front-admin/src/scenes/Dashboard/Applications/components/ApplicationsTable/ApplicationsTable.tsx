@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog"
 import { ApplicationForm, ApplicationFormValues } from "../ApplicationForm/ApplicationForm"
-import { useApplications, useCreateApplication, useUpdateApplication, useDeleteApplication } from "@/hooks/useApplications"
+import { useApplications, useApplication, useCreateApplication, useUpdateApplication, useDeleteApplication } from "@/hooks/useApplications"
 import { Application } from "@/types/database"
 
 function ApplicationsTable() {
@@ -21,23 +21,27 @@ function ApplicationsTable() {
 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
-  const [selectedApplication, setSelectedApplication] = useState<Application | null>(null)
+  const [selectedApplicationId, setSelectedApplicationId] = useState<number | null>(null)
+  const [applicationToDelete, setApplicationToDelete] = useState<Application | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
 
+  // I think that normally, we will not have -1 in database 😂. But... Not very good i know
+  const { data: selectedApplicationDetails, isLoading: isLoadingApplicationDetails } = useApplication(selectedApplicationId || -1)
+
   const handleCreate = () => {
-    setSelectedApplication(null)
+    setSelectedApplicationId(null)
     setFormError(null)
     setIsEditDialogOpen(true)
   }
 
   const handleEdit = (application: Application) => {
-    setSelectedApplication(application)
+    setSelectedApplicationId(application.id)
     setFormError(null)
     setIsEditDialogOpen(true)
   }
 
   const handleDelete = (application: Application) => {
-    setSelectedApplication(application)
+    setApplicationToDelete(application)
     setIsDeleteDialogOpen(true)
   }
 
@@ -53,9 +57,9 @@ function ApplicationsTable() {
         candidate_id: formData.candidate_id || undefined,
       }
 
-      if (selectedApplication) {
+      if (selectedApplicationId) {
         await updateApplicationMutation.mutateAsync({
-          applicationId: selectedApplication.id,
+          applicationId: selectedApplicationId,
           data: applicationData,
         })
       } else {
@@ -67,7 +71,7 @@ function ApplicationsTable() {
       }
 
       setIsEditDialogOpen(false)
-      setSelectedApplication(null)
+      setSelectedApplicationId(null)
       setFormError(null)
     } catch (error: any) {
       const errorMessage = error?.message || "An error occurred while saving the application"
@@ -77,12 +81,12 @@ function ApplicationsTable() {
   }
 
   const handleDeleteConfirm = async () => {
-    if (!selectedApplication) return
+    if (!applicationToDelete) return
 
     try {
-      await deleteApplicationMutation.mutateAsync(selectedApplication.id)
+      await deleteApplicationMutation.mutateAsync(applicationToDelete.id)
       setIsDeleteDialogOpen(false)
-      setSelectedApplication(null)
+      setApplicationToDelete(null)
     } catch (error) {
       console.error("Failed to delete application:", error)
     }
@@ -131,20 +135,24 @@ function ApplicationsTable() {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {selectedApplication ? "Edit Application" : "Create Application"}
+              {selectedApplicationId ? "Edit Application" : "Create Application"}
             </DialogTitle>
           </DialogHeader>
-          <ApplicationForm
-            application={selectedApplication}
-            onSubmit={handleFormSubmit}
-            onCancel={() => {
-              setIsEditDialogOpen(false)
-              setSelectedApplication(null)
-              setFormError(null)
-            }}
-            isLoading={selectedApplication ? updateApplicationMutation.isPending : createApplicationMutation.isPending}
-            error={formError}
-          />
+          {isLoadingApplicationDetails && selectedApplicationId ? (
+            <div className="p-4 text-center text-gray-400">Loading application details...</div>
+          ) : (
+            <ApplicationForm
+              application={selectedApplicationId ? selectedApplicationDetails : null}
+              onSubmit={handleFormSubmit}
+              onCancel={() => {
+                setIsEditDialogOpen(false)
+                setSelectedApplicationId(null)
+                setFormError(null)
+              }}
+              isLoading={selectedApplicationId ? updateApplicationMutation.isPending : createApplicationMutation.isPending}
+              error={formError}
+            />
+          )}
         </DialogContent>
       </Dialog>
 
@@ -153,14 +161,14 @@ function ApplicationsTable() {
         onOpenChange={setIsDeleteDialogOpen}
         title="Delete Application"
         description={
-          selectedApplication
+          applicationToDelete
             ? `Are you sure you want to delete this application? This action cannot be undone.`
             : ""
         }
         onConfirm={handleDeleteConfirm}
         onCancel={() => {
           setIsDeleteDialogOpen(false)
-          setSelectedApplication(null)
+          setApplicationToDelete(null)
         }}
         isLoading={deleteApplicationMutation.isPending}
         confirmText="Delete"
