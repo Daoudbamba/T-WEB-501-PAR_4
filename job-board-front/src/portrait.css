@@ -1,8 +1,11 @@
 @media screen and (orientation: portrait) {
     main {
-        margin: 5%;
-        height: 55%;
+        height: 80%;
         overflow: scroll;
+    }
+
+    ul {
+        padding: 0;
     }
 
     header {
@@ -24,12 +27,16 @@
             width: 90;
             margin: 5%;
         }
+
+        .menu {
+            justify-content: space-between;
+        }
     }
 
     div.card {
         margin: 1%;
         margin-bottom: 5%;
-        width: 27%;
+        width: 46%;
 
         .presJob {
             .nameJob {
@@ -44,5 +51,32 @@
                 font-size: 1vh;
             }
         }
+    }
+
+    .filters {
+        width: 95%;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: row;
+        justify-content: start;
+        margin-left: 5%;
+        gap: 3%;
+
+        ul {
+            width: 20%;
+        }
+
+            h3 {
+                font-size: 2.5vw;
+            }
+
+            h3:hover {
+                background-color: rgb(108, 108, 108);
+            }
+
+            label {
+                font-size: 2vw;
+            }
     }
 }

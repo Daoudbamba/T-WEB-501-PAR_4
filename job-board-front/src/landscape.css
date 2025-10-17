@@ -18,13 +18,29 @@
         display: flex;
         flex-direction: row;
         justify-content: space-between;
-        
+
         .filtre {
             width: 20%;
         }
 
         .list {
             width: 75%;
+        }
+    }
+
+    .filters {
+        h3 {
+            width: 100%;
+            font-size: 1.5vw;
+        }
+
+        h3:hover {
+            background-color: rgb(108, 108, 108);
+            cursor: pointer;
+        }
+
+        label {
+            cursor: pointer;
         }
     }
 }
