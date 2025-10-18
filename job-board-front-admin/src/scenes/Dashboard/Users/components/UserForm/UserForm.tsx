@@ -43,7 +43,6 @@ export function UserForm({ user, onSubmit, onCancel, isLoading, error }: UserFor
   const isEditMode = !!user
   const formRef = useScrollToError(error)
 
-  // Fetch companies for the select dropdown
   const { data: companiesData, isLoading: companiesLoading } = useCompanies({ limit: 1000 })
   const companies = useMemo(() => companiesData?.result || [], [companiesData])
 

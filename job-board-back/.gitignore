@@ -7,4 +7,3 @@ node_modules
 .docker.env
 init.sql
 .DS_Store
-blueprints/admin/job_offer.py

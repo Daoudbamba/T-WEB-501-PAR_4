@@ -8,6 +8,7 @@ import Users from "scenes/Dashboard/Users/Users";
 import Applications from "scenes/Dashboard/Applications/Applications";
 import Categories from "scenes/Dashboard/Categories/Categories";
 import Companies from "scenes/Dashboard/Companies/Companies";
+import JobOffers from "scenes/Dashboard/JobOffers/JobOffers";
 import Login from "./scenes/Login/Login";
 import NotFound from "./scenes/NotFound/NotFound";
 
@@ -33,6 +34,7 @@ function App() {
             <Route path="applications" element={<Applications />} />
             <Route path="categories" element={<Categories />} />
             <Route path="companies" element={<Companies />} />
+            <Route path="job-offers" element={<JobOffers />} />
           </Route>
 
           {/* Catch all unknown routes */}

@@ -72,10 +72,10 @@ def get_job_offer():
     )
 
 
-def get_job_offer_detail_logic(id: int, simple_version : bool = False, is_admin_requst : bool = False):
+def get_job_offer_detail_logic(id: int, simple_version : bool = False, is_admin_request : bool = False):
     query = JobOffer.query.filter(JobOffer.id == id)
 
-    if not is_admin_requst:
+    if not is_admin_request:
         query = query.filter(JobOffer.status == JobOfferStatus.ACTIVE)
     
     job_offer = query.first()
@@ -101,7 +101,9 @@ def get_job_offer_detail_logic(id: int, simple_version : bool = False, is_admin_
     del job_offer['company']['created_at']
     del job_offer['company']['modified_at']
     del job_offer['company']['siret']
-    del job_offer['status']
+
+    if not is_admin_request:
+        del job_offer['status']
 
     if simple_version:
         job_offer = {
