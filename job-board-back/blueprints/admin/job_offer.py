@@ -82,7 +82,7 @@ def get_job_offer():
 @jwt_required()
 @require_admin_perms()
 def get_job_offer_detail(id):
-    job_offer = get_job_offer_detail_logic(id, is_admin_requst=True)
+    job_offer = get_job_offer_detail_logic(id, is_admin_request=True)
 
     return make_response(job_offer)
 

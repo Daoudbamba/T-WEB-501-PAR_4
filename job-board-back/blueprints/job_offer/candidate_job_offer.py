@@ -72,10 +72,10 @@ def get_job_offer():
     )
 
 
-def get_job_offer_detail_logic(id: int, simple_version : bool = False, is_admin_requst : bool = False):
+def get_job_offer_detail_logic(id: int, simple_version : bool = False, is_admin_request : bool = False):
     query = JobOffer.query.filter(JobOffer.id == id)
 
-    if not is_admin_requst:
+    if not is_admin_request:
         query = query.filter(JobOffer.status == JobOfferStatus.ACTIVE)
     
     job_offer = query.first()
