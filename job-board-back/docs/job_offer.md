@@ -1,182 +1,300 @@
-# Fonctionnement des routes d'offre d'emploi
+---
+label: Offres d'Emploi
+icon: briefcase
+order: 88
+---
 
-Cette documentation explique le fonctionnement actuel des routes liées aux offres d'emploi sur l'API JobBoard, du point de vue des candidats et des recruteurs.
+# Offres d'Emploi
 
-## Routes candidat
+Cette documentation explique le fonctionnement des routes liées aux offres d'emploi, du point de vue des candidats (routes publiques) et des recruteurs (routes authentifiées).
 
-### 1. Liste des offres d'emploi
+---
 
-**GET /api/v1/job-offer**
+## Routes Candidat (Publiques)
 
-Retourne une liste paginée des offres d'emploi actives.
+### Liste des Offres d'Emploi
 
-- **Query parameters :**
-  - `page` (integer, défaut: 1) : Numéro de page
-  - `limit` (integer, défaut: 10) : Nombre d'éléments par page
-  - `contract_type` (integer, optionnel) : Filtrer par type de contrat (0=PERMANENT, 1=FIXED_TERM, 2=INTERNSHIP, 3=FREELANCE)
-  - `category_id` (integer, optionnel) : Filtrer par catégorie d'emploi
+Retourne une liste paginée des offres d'emploi actives, accessible sans authentification.
 
-**Réponse :**
-- Liste paginée d'offres d'emploi triée par date de publication (plus récente en premier)
-- Pour chaque offre :
-  - Informations sur l'entreprise (sans adresse et description)
-  - Catégorie complète
-  - Titre, localisation, type de contrat, date de publication
-- Les champs `company_id`, `category_id`, `description`, `status` et `salary` sont supprimés
+#### Endpoint
 
-**Remarques :**
-- Les offres inactives ne sont pas retournées
-- Les champs sensibles ou inutiles sont retirés de la réponse
+```
+GET /api/v1/job-offer
+```
+
+#### Query Parameters
+
+| Paramètre | Type | Défaut | Description |
+|-----------|------|--------|-------------|
+| `page` | integer | 1 | Numéro de page |
+| `limit` | integer | 10 | Nombre d'éléments par page |
+| `contract_type` | integer | null | Filtrer par type de contrat (0=PERMANENT, 1=FIXED_TERM, 2=INTERNSHIP, 3=FREELANCE) |
+| `category_id` | integer | null | Filtrer par catégorie d'emploi |
+
+#### Réponse Succès (200)
+
+```json
+{
+  "count": 25,
+  "limit": 10,
+  "page": 1,
+  "result": [
+    {
+      "id": 1,
+      "title": "Développeur Full Stack",
+      "location": "Paris, France",
+      "contract_type": 0,
+      "published_at": "2025-10-15 14:20:00",
+      "created_at": "2025-10-15 14:20:00",
+      "modified_at": "2025-10-15 14:20:00",
+      "company": {
+        "id": 1,
+        "name": "Epitech",
+        "website": "https://epitech.eu",
+        "logo": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Epitech_Official_Logo.png"
+      },
+      "category": {
+        "id": 1,
+        "name": "Tech"
+      }
+    }
+  ]
+}
+```
+
+#### Champs Exclus
+
+- `company_id`, `category_id` : Remplacés par les objets complets
+- `company.address`, `company.description`, `company.siret` : Informations sensibles masquées
+- `description`, `status`, `salary` : Non retournés dans la liste
+
+#### Notes
+
+- Seules les offres avec `status = ACTIVE (0)` sont retournées
+- Triées par date de publication (plus récente en premier)
 - Les filtres sont optionnels et peuvent être combinés
 
-### 2. Détail d'une offre d'emploi
+#### Codes d'Erreur
 
-**GET /api/v1/job-offer/<id>**
+| Code | Description |
+|------|-------------|
+| 400 | contract_type invalide |
 
-Retourne le détail d'une offre d'emploi active.
+---
 
-- **Paramètres :**
-  - `id` (integer) : Identifiant de l'offre
+### Détail d'une Offre d'Emploi
 
-**Réponse :**
-- Informations complètes sur l'offre (y compris description et salaire)
-- Informations sur l'entreprise (sans adresse et description)
-- Informations de catégorie complètes
-- Les champs `company_id`, `category_id` et `status` sont supprimés
+Retourne le détail complet d'une offre d'emploi active.
 
-**Remarques :**
-- Si l'offre n'existe pas ou n'est pas active, une erreur est retournée
+#### Endpoint
 
-## Routes recruteur
+```
+GET /api/v1/job-offer/<id>
+```
 
-### 1. Liste des offres du recruteur
+#### Paramètres URL
 
-**GET /api/v1/recruiter/job-offer**
+| Paramètre | Type | Description |
+|-----------|------|-------------|
+| `id` | integer | ID de l'offre d'emploi |
+
+#### Réponse Succès (200)
+
+```json
+{
+  "id": 1,
+  "title": "Développeur Full Stack",
+  "description": "Nous recherchons un développeur expérimenté...",
+  "location": "Paris, France",
+  "salary": 45000,
+  "contract_type": 0,
+  "published_at": "2025-10-15 14:20:00",
+  "created_at": "2025-10-15 14:20:00",
+  "modified_at": "2025-10-15 14:20:00",
+  "company": {
+    "id": 1,
+    "name": "Epitech",
+    "website": "https://epitech.eu",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Epitech_Official_Logo.png"
+  },
+  "category": {
+    "id": 1,
+    "name": "Tech"
+  }
+}
+```
+
+#### Champs Exclus
+
+- `company_id`, `category_id` : Remplacés par les objets complets
+- `company.address`, `company.description`, `company.siret`, `company.created_at`, `company.modified_at` : Informations sensibles masquées
+- `status` : Non retourné pour les candidats
+
+#### Codes d'Erreur
+
+| Code | Description |
+|------|-------------|
+| 404 | Offre non trouvée ou non active |
+
+---
+
+## Routes Recruteur (Authentifiées)
+
+!!!warning Authentification Requise
+Les routes recruteur nécessitent une authentification valide (JWT via cookie) et des permissions de recruteur (utilisateur associé à une entreprise).
+!!!
+
+---
+
+### Liste des Offres du Recruteur
 
 Liste paginée des offres d'emploi de l'entreprise du recruteur authentifié.
 
-- **Headers :**
-  - `Authorization: Bearer <token>` (requis, permissions recruteur)
-- **Query parameters :**
-  - `page` (integer, défaut: 1) : Numéro de page
-  - `limit` (integer, défaut: 10) : Nombre d'éléments par page
-  - `status` (integer, optionnel) : Filtrer par statut (0=ACTIVE, 1=EXPIRED, 2=SUSPENDED)
-  - `contract_type` (integer, optionnel) : Filtrer par type de contrat (0=PERMANENT, 1=FIXED_TERM, 2=INTERNSHIP, 3=FREELANCE)
-  - `category_id` (integer, optionnel) : Filtrer par catégorie d'emploi
+#### Endpoint
 
-**Réponse :**
-- Liste paginée d'offres de l'entreprise
-- Informations de catégorie incluses
-- Les champs `category_id`, `company_id`, `description` et `salary` sont supprimés
+```
+GET /api/v1/recruiter/job-offer
+```
 
-### 2. Détail d'une offre du recruteur
+#### Headers
 
-**GET /api/v1/recruiter/job-offer/<id>**
+```
+Cookie: access_token_cookie=<jwt_token>
+```
+
+#### Query Parameters
+
+| Paramètre | Type | Défaut | Description |
+|-----------|------|--------|-------------|
+| `page` | integer | 1 | Numéro de page |
+| `limit` | integer | 10 | Nombre d'éléments par page |
+| `status` | integer | null | Filtrer par statut (0=ACTIVE, 1=EXPIRED, 2=SUSPENDED) |
+| `contract_type` | integer | null | Filtrer par type de contrat |
+| `category_id` | integer | null | Filtrer par catégorie |
+
+#### Réponse Succès (200)
+
+```json
+{
+  "count": 5,
+  "limit": 10,
+  "page": 1,
+  "result": [
+    {
+      "id": 1,
+      "title": "Développeur Full Stack",
+      "description": "Nous recherchons...",
+      "location": "Paris, France",
+      "contract_type": 0,
+      "status": 0,
+      "published_at": "2025-10-15 14:20:00",
+      "created_at": "2025-10-15 14:20:00",
+      "modified_at": "2025-10-15 14:20:00",
+      "category": {
+        "id": 1,
+        "name": "Tech"
+      }
+    }
+  ]
+}
+```
+
+#### Champs Exclus
+
+- `category_id`, `company_id` : Remplacés/supprimés
+- `salary` : Non retourné dans la liste
+
+#### Notes
+
+- Le recruteur ne voit que les offres de son entreprise
+- Toutes les offres sont retournées (tous statuts confondus) sauf si filtré
+
+#### Codes d'Erreur
+
+| Code | Description |
+|------|-------------|
+| 401 | Non authentifié |
+| 403 | Permissions recruteur requises |
+
+---
+
+### Détail d'une Offre du Recruteur
 
 Détail complet d'une offre d'emploi de l'entreprise du recruteur.
 
-- **Headers :**
-  - `Authorization: Bearer <token>` (requis, permissions recruteur)
-- **Paramètres :**
-  - `id` (integer) : ID de l'offre
+#### Endpoint
 
-**Réponse :**
-- Détail complet de l'offre (y compris salary et description)
-- Informations de catégorie
-- Les champs `company_id` et `category_id` sont supprimés
-
-### 3. Créer une offre d'emploi
-
-**POST /api/v1/recruiter/job-offer**
-
-Permet à un recruteur de créer une nouvelle offre d'emploi.
-
-- **Headers :**
-  - `Authorization: Bearer <token>` (requis, permissions recruteur)
-- **Body JSON :**
-  - `title` (string) : Titre de l'offre
-  - `description` (string) : Description du poste
-  - `salary` (number, optionnel) : Salaire proposé
-  - `location` (string) : Localisation du poste
-  - `contract_type` (integer) : Type de contrat (0=PERMANENT, 1=FIXED_TERM, 2=INTERNSHIP, 3=FREELANCE)
-  - `category_id` (integer) : ID de la catégorie d'emploi
-
-**Validation :**
-- Tous les champs requis doivent être présents
-- Le salaire doit être un nombre (entier ou décimal)
-- Le type de contrat doit être valide
-- La catégorie doit exister
-
-**Réponse :**
-- Message de succès confirmant la création
-
-### 4. Modifier une offre d'emploi
-
-**PUT /api/v1/recruiter/job-offer/<id>**
-
-Permet à un recruteur de modifier une offre d'emploi de son entreprise.
-
-- **Headers :**
-  - `Authorization: Bearer <token>` (requis, permissions recruteur)
-- **Paramètres :**
-  - `id` (integer) : ID de l'offre à modifier
-- **Body JSON (optionnel, seuls les champs à modifier) :**
-  - `title` (string) : Nouveau titre
-  - `description` (string) : Nouvelle description
-  - `salary` (number) : Nouveau salaire
-  - `location` (string) : Nouvelle localisation
-  - `contract_type` (integer) : Nouveau type de contrat
-  - `status` (integer) : Nouveau statut (0=ACTIVE, 1=EXPIRED, 2=SUSPENDED)
-  - `category_id` (integer) : Nouvelle catégorie
-
-**Validation :**
-- Au moins un champ doit être modifié
-- Les valeurs modifiées doivent être différentes des valeurs actuelles
-- Validation des formats et existence des références
-
-**Réponse :**
-- Message de succès confirmant la mise à jour
-
-**Remarques :**
-- Si l'offre n'existe pas ou n'est pas active, une erreur est retournée
-
-## Exemples de requêtes
-
-### Routes candidat
-
-#### Liste paginée
-```http
-GET /api/v1/job-offer?page=1&limit=10
+```
+GET /api/v1/recruiter/job-offer/<id>
 ```
 
-#### Liste avec filtres
-```http
-GET /api/v1/job-offer?page=1&limit=10&contract_type=0&category_id=3
+#### Headers
+
+```
+Cookie: access_token_cookie=<jwt_token>
 ```
 
-#### Détail d'une offre
-```http
-GET /api/v1/job-offer/42
-```
+#### Paramètres URL
 
-### Routes recruteur
+| Paramètre | Type | Description |
+|-----------|------|-------------|
+| `id` | integer | ID de l'offre |
 
-#### Liste des offres du recruteur avec filtres
-```http
-GET /api/v1/recruiter/job-offer?page=1&limit=5&status=0&contract_type=0&category_id=3
-Authorization: Bearer <token>
-```
+#### Réponse Succès (200)
 
-#### Détail d'une offre du recruteur
-```http
-GET /api/v1/recruiter/job-offer/42
-Authorization: Bearer <token>
-```
-
-#### Créer une nouvelle offre
 ```json
+{
+  "id": 1,
+  "title": "Développeur Full Stack",
+  "description": "Nous recherchons...",
+  "location": "Paris, France",
+  "salary": 45000,
+  "contract_type": 0,
+  "status": 0,
+  "published_at": "2025-10-15 14:20:00",
+  "created_at": "2025-10-15 14:20:00",
+  "modified_at": "2025-10-15 14:20:00",
+  "category": {
+    "id": 1,
+    "name": "Tech"
+  }
+}
+```
+
+#### Champs Exclus
+
+- `company_id`, `category_id` : Remplacés/supprimés
+
+#### Codes d'Erreur
+
+| Code | Description |
+|------|-------------|
+| 401 | Non authentifié |
+| 403 | Permissions recruteur requises |
+| 404 | Offre non trouvée ou n'appartient pas à l'entreprise du recruteur |
+
+---
+
+### Créer une Offre d'Emploi
+
+Permet à un recruteur de créer une nouvelle offre d'emploi pour son entreprise.
+
+#### Endpoint
+
+```
 POST /api/v1/recruiter/job-offer
-Authorization: Bearer <token>
+```
+
+#### Headers
+
+```
+Cookie: access_token_cookie=<jwt_token>
+Content-Type: application/json
+```
+
+#### Corps de la Requête
+
+```json
 {
   "title": "Développeur Full Stack",
   "description": "Nous recherchons un développeur expérimenté...",
@@ -187,10 +305,69 @@ Authorization: Bearer <token>
 }
 ```
 
-#### Modifier une offre existante
+#### Champs Requis
+
+| Champ | Type | Description |
+|-------|------|-------------|
+| `title` | string | Titre de l'offre |
+| `description` | string | Description du poste |
+| `salary` | number | Salaire proposé (entier ou décimal) |
+| `location` | string | Localisation du poste |
+| `contract_type` | integer | Type de contrat (0-3) |
+| `category_id` | integer | ID de la catégorie |
+
+#### Réponse Succès (201)
+
 ```json
-PUT /api/v1/recruiter/job-offer/42
-Authorization: Bearer <token>
+{
+  "message": "Job offer created successfully"
+}
+```
+
+#### Notes
+
+- Le `company_id` est automatiquement défini à partir de l'entreprise du recruteur
+- Le `status` est automatiquement défini à ACTIVE (0) par défaut
+
+#### Codes d'Erreur
+
+| Code | Description |
+|------|-------------|
+| 400 | Champs requis manquants ou invalides |
+| 401 | Non authentifié |
+| 403 | Permissions recruteur requises |
+| 404 | Catégorie non trouvée |
+
+---
+
+### Modifier une Offre d'Emploi
+
+Permet à un recruteur de modifier une offre d'emploi de son entreprise.
+
+#### Endpoint
+
+```
+PUT /api/v1/recruiter/job-offer/<id>
+```
+
+#### Headers
+
+```
+Cookie: access_token_cookie=<jwt_token>
+Content-Type: application/json
+```
+
+#### Paramètres URL
+
+| Paramètre | Type | Description |
+|-----------|------|-------------|
+| `id` | integer | ID de l'offre à modifier |
+
+#### Corps de la Requête
+
+Vous pouvez envoyer uniquement les champs à modifier :
+
+```json
 {
   "title": "Senior Développeur Full Stack",
   "salary": 50000,
@@ -198,31 +375,154 @@ Authorization: Bearer <token>
 }
 ```
 
-## Sécurité
+#### Champs Modifiables
 
-- **Routes candidat** : Publiques, aucune authentification requise
-- **Routes recruteur** : Authentification JWT requise avec permissions recruteur
-- Les recruteurs ne peuvent voir/modifier que les offres de leur entreprise
-- Les données sensibles des entreprises sont masquées dans les réponses publiques
+| Champ | Type | Description |
+|-------|------|-------------|
+| `title` | string | Nouveau titre |
+| `description` | string | Nouvelle description |
+| `salary` | number | Nouveau salaire |
+| `location` | string | Nouvelle localisation |
+| `contract_type` | integer | Nouveau type de contrat (0-3) |
+| `status` | integer | Nouveau statut (0=ACTIVE, 1=EXPIRED, 2=SUSPENDED) |
+| `category_id` | integer | Nouvelle catégorie |
 
+#### Réponse Succès (200)
 
-## Statuts et types de contrat
+```json
+{
+  "message": "Job offer updated successfully"
+}
+```
 
-### Statuts d'une offre d'emploi
+#### Codes d'Erreur
 
-- **ACTIVE (0)** : Offre visible et consultable
-- **EXPIRED (1)** : Offre expirée (non retournée par l’API)
-- **SUSPENDED (2)** : Offre suspendue (non retournée par l’API)
-
-### Types de contrat
-
-- **PERMANENT (0)** : CDI
-- **FIXED_TERM (1)** : CDD
-- **INTERNSHIP (2)** : Stage
-- **FREELANCE (3)** : Freelance
-
-Les valeurs numériques sont utilisées en base, mais l’API retourne des labels lisibles (ex : "CDI", "Stage").
+| Code | Description |
+|------|-------------|
+| 400 | Données invalides ou aucun changement |
+| 401 | Non authentifié |
+| 403 | Permissions recruteur requises |
+| 404 | Offre non trouvée ou n'appartient pas à l'entreprise du recruteur |
 
 ---
 
-Pour toute évolution ou ajout de filtres, se référer au code source ou à la documentation à jour.
+## Types de Contrat
+
+| Valeur | Label | Description |
+|--------|-------|-------------|
+| 0 | PERMANENT | CDI (Contrat à Durée Indéterminée) |
+| 1 | FIXED_TERM | CDD (Contrat à Durée Déterminée) |
+| 2 | INTERNSHIP | Stage |
+| 3 | FREELANCE | Freelance/Indépendant |
+
+## Statuts d'Offre
+
+| Valeur | Label | Description |
+|--------|-------|-------------|
+| 0 | ACTIVE | Offre active et visible publiquement |
+| 1 | EXPIRED | Offre expirée (non visible publiquement) |
+| 2 | SUSPENDED | Offre suspendue (non visible publiquement) |
+
+---
+
+## Exemples d'Utilisation
+
+### Candidat : Lister les Offres avec Filtres
+
+```javascript
+const response = await fetch('http://localhost:5000/api/v1/job-offer?page=1&limit=10&contract_type=0&category_id=1', {
+  method: 'GET'
+});
+
+const data = await response.json();
+console.log(`${data.count} offres trouvées`);
+data.result.forEach(offer => {
+  console.log(`${offer.title} - ${offer.company.name}`);
+});
+```
+
+### Candidat : Voir le Détail d'une Offre
+
+```javascript
+const response = await fetch('http://localhost:5000/api/v1/job-offer/42', {
+  method: 'GET'
+});
+
+const offer = await response.json();
+console.log('Titre:', offer.title);
+console.log('Description:', offer.description);
+console.log('Salaire:', offer.salary);
+console.log('Entreprise:', offer.company.name);
+```
+
+### Recruteur : Lister ses Offres
+
+```javascript
+const response = await fetch('http://localhost:5000/api/v1/recruiter/job-offer?page=1&limit=10&status=0', {
+  method: 'GET',
+  credentials: 'include' // Important pour envoyer les cookies
+});
+
+const data = await response.json();
+console.log(`${data.count} offres actives`);
+```
+
+### Recruteur : Créer une Offre
+
+```javascript
+const response = await fetch('http://localhost:5000/api/v1/recruiter/job-offer', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  credentials: 'include', // Important pour envoyer les cookies
+  body: JSON.stringify({
+    title: 'Développeur Python',
+    description: 'Rejoignez notre équipe...',
+    salary: 50000,
+    location: 'Lyon, France',
+    contract_type: 0,
+    category_id: 1
+  })
+});
+
+const result = await response.json();
+console.log('Offre créée:', result.message);
+```
+
+### Recruteur : Modifier une Offre
+
+```javascript
+const response = await fetch('http://localhost:5000/api/v1/recruiter/job-offer/42', {
+  method: 'PUT',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  credentials: 'include', // Important pour envoyer les cookies
+  body: JSON.stringify({
+    salary: 55000,
+    status: 0
+  })
+});
+
+const result = await response.json();
+console.log('Mise à jour:', result.message);
+```
+
+---
+
+## Notes Importantes
+
+- **Routes publiques** : Pas d'authentification requise pour consulter les offres
+- **Routes recruteur** : Authentification requise avec `credentials: 'include'`
+- **Permissions** : Les recruteurs ne peuvent gérer que les offres de leur entreprise
+- **Visibilité** : Seules les offres ACTIVE sont visibles publiquement
+- **Filtrage** : Les candidats peuvent filtrer par type de contrat et catégorie
+
+---
+
+## Voir Aussi
+
+- [Authentification](/auth) : Inscription et connexion
+- [Candidatures](/application) : Postuler à une offre
+- [Admin - Offres d'Emploi](/admin_job_offer) : Gestion complète (admin)

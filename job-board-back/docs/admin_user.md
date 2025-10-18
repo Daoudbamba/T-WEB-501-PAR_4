@@ -31,7 +31,7 @@ GET /api/v1/admin/user
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres Query
@@ -118,7 +118,7 @@ GET /api/v1/admin/user/<user_id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres URL
@@ -169,7 +169,7 @@ PUT /api/v1/admin/user/<user_id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 Content-Type: application/json
 ```
 
@@ -245,7 +245,7 @@ DELETE /api/v1/admin/user/<user_id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres URL
@@ -293,9 +293,7 @@ Assurez-vous de gérer ces dépendances avant la suppression.
 ```javascript
 const response = await fetch('http://localhost:5000/api/v1/admin/user?page=1&limit=20', {
   method: 'GET',
-  headers: {
-    'Authorization': `Bearer ${token}`
-  }
+  credentials: 'include' // Important pour envoyer les cookies
 });
 
 const data = await response.json();
@@ -314,9 +312,7 @@ const userId = '5b8fbed6-9477-4c2a-8490-18848ef78fbc';
 
 const response = await fetch(`http://localhost:5000/api/v1/admin/user/${userId}`, {
   method: 'GET',
-  headers: {
-    'Authorization': `Bearer ${token}`
-  }
+  credentials: 'include' // Important pour envoyer les cookies
 });
 
 const user = await response.json();
@@ -334,9 +330,9 @@ const userId = '5b8fbed6-9477-4c2a-8490-18848ef78fbc';
 const response = await fetch(`http://localhost:5000/api/v1/admin/user/${userId}`, {
   method: 'PUT',
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
+  credentials: 'include', // Important pour envoyer les cookies
   body: JSON.stringify({
     company_id: 1
   })
@@ -354,9 +350,9 @@ const userId = '5b8fbed6-9477-4c2a-8490-18848ef78fbc';
 const response = await fetch(`http://localhost:5000/api/v1/admin/user/${userId}`, {
   method: 'PUT',
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
+  credentials: 'include', // Important pour envoyer les cookies
   body: JSON.stringify({
     phone: '+33 6 99 88 77 66',
     address: '10 rue de Lyon, 69001 Lyon',
@@ -403,9 +399,9 @@ const userId = '5b8fbed6-9477-4c2a-8490-18848ef78fbc';
 await fetch(`http://localhost:5000/api/v1/admin/user/${userId}`, {
   method: 'PUT',
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
+  credentials: 'include', // Important pour envoyer les cookies
   body: JSON.stringify({
     is_admin: true
   })
@@ -420,9 +416,9 @@ const userId = '5b8fbed6-9477-4c2a-8490-18848ef78fbc';
 await fetch(`http://localhost:5000/api/v1/admin/user/${userId}`, {
   method: 'PUT',
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
+  credentials: 'include', // Important pour envoyer les cookies
   body: JSON.stringify({
     company_id: 1
   })
@@ -440,7 +436,7 @@ let hasMore = true;
 
 while (hasMore) {
   const response = await fetch(`http://localhost:5000/api/v1/admin/user?page=${page}&limit=100`, {
-    headers: { 'Authorization': `Bearer ${token}` }
+    credentials: 'include'
   });
 
   const data = await response.json();

@@ -31,7 +31,7 @@ POST /api/v1/admin/application
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 Content-Type: application/json
 ```
 
@@ -130,7 +130,7 @@ GET /api/v1/admin/application
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres Query
@@ -144,30 +144,46 @@ Authorization: Bearer <jwt_token>
 
 ```json
 {
-    "applied_at": "2025-10-10 11:49:11",
-    "candidate": {
-        "first_name": "Chris Emerson",
-        "id": "c8171b2c-50c2-481a-bc56-57b230ee7c4b",
-        "last_name": "Kouassi"
-    },
-    "id": 5,
-    "job_offer": {
-        "category": {
-            "id": 1,
-            "name": "Tech"
-        },
-        "contract_type": 2,
-        "id": 2,
-        "title": "Développeur Fullstack"
-    },
-    "personal_info": {
+  "count": 10,
+  "limit": 10,
+  "page": 1,
+  "result": [
+    {
+      "id": 5,
+      "applied_at": "2025-10-10 11:49:11",
+      "status": 0,
+      "resume": "https://kdrive.infomaniak.com/app/share/939320/6a73489c-41bf-411b-b138-8b8d3f8cf9db",
+      "personal_info": {
         "email": "chris@snowsky-dev.com",
         "first_name": "Chris Emerson",
+        "last_name": "Kouassi",
+        "phone": "+330101010101",
+        "address": ""
+      },
+      "candidate": {
+        "id": "c8171b2c-50c2-481a-bc56-57b230ee7c4b",
+        "first_name": "Chris Emerson",
         "last_name": "Kouassi"
-    },
-    "status": 0
+      },
+      "job_offer": {
+        "id": 2,
+        "title": "Développeur Fullstack",
+        "contract_type": 2,
+        "category": {
+          "id": 1,
+          "name": "Tech"
+        }
+      }
+    }
+  ]
 }
 ```
+
+### Notes
+
+- Les champs `candidate_id`, `job_offer_id` et `cover_letter` sont exclus de la liste
+- Le champ `resume` et `personal_info` complet sont inclus
+- La version simplifiée de `job_offer` est incluse (sans description, localisation, etc.)
 
 ### Codes d'Erreur
 
@@ -191,7 +207,7 @@ GET /api/v1/admin/application/<id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres URL
@@ -256,7 +272,7 @@ PUT /api/v1/admin/application/<id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 Content-Type: application/json
 ```
 
@@ -323,7 +339,7 @@ DELETE /api/v1/admin/application/<id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres URL
@@ -372,9 +388,9 @@ La suppression d'une candidature est définitive et ne peut pas être annulée. 
 const response = await fetch('http://localhost:5000/api/v1/admin/application', {
   method: 'POST',
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
+  credentials: 'include', // Important pour envoyer les cookies
   body: JSON.stringify({
     job_offer_id: 1,
     candidate_id: '550e8400-e29b-41d4-a716-446655440000',
@@ -393,9 +409,9 @@ console.log('Candidature créée:', result.message);
 const response = await fetch('http://localhost:5000/api/v1/admin/application', {
   method: 'POST',
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
+  credentials: 'include', // Important pour envoyer les cookies
   body: JSON.stringify({
     job_offer_id: 1,
     personal_info: {
@@ -420,9 +436,7 @@ console.log('Candidature créée:', result.message);
 ```javascript
 const response = await fetch('http://localhost:5000/api/v1/admin/application?page=1&limit=50', {
   method: 'GET',
-  headers: {
-    'Authorization': `Bearer ${token}`
-  }
+  credentials: 'include' // Important pour envoyer les cookies
 });
 
 const data = await response.json();
@@ -439,9 +453,9 @@ console.log(`${pending.length} candidatures en attente`);
 const response = await fetch('http://localhost:5000/api/v1/admin/application/42', {
   method: 'PUT',
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
+  credentials: 'include', // Important pour envoyer les cookies
   body: JSON.stringify({
     status: 1
   })
@@ -475,9 +489,7 @@ if (confirmDelete) {
 ```javascript
 const response = await fetch('http://localhost:5000/api/v1/admin/application/42', {
   method: 'GET',
-  headers: {
-    'Authorization': `Bearer ${token}`
-  }
+  credentials: 'include' // Important pour envoyer les cookies
 });
 
 const application = await response.json();

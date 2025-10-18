@@ -31,7 +31,7 @@ POST /api/v1/admin/category
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 Content-Type: application/json
 ```
 
@@ -75,7 +75,7 @@ GET /api/v1/admin/category
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres Query
@@ -127,7 +127,7 @@ GET /api/v1/admin/category/<id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres URL
@@ -168,7 +168,7 @@ PUT /api/v1/admin/category/<id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 Content-Type: application/json
 ```
 
@@ -219,7 +219,7 @@ DELETE /api/v1/admin/category/<id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres URL
@@ -259,9 +259,9 @@ Une catégorie ne peut pas être supprimée si des offres d'emploi y sont associ
 const response = await fetch('http://localhost:5000/api/v1/admin/category', {
   method: 'POST',
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
+  credentials: 'include', // Important pour envoyer les cookies
   body: JSON.stringify({
     name: 'Marketing Digital'
   })
@@ -276,9 +276,7 @@ console.log('Catégorie créée:', result.message);
 ```javascript
 const response = await fetch('http://localhost:5000/api/v1/admin/category?page=1&limit=20', {
   method: 'GET',
-  headers: {
-    'Authorization': `Bearer ${token}`
-  }
+  credentials: 'include' // Important pour envoyer les cookies
 });
 
 const data = await response.json();
@@ -291,9 +289,9 @@ console.log(`${data.count} catégories trouvées`);
 const response = await fetch('http://localhost:5000/api/v1/admin/category/1', {
   method: 'PUT',
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
+  credentials: 'include', // Important pour envoyer les cookies
   body: JSON.stringify({
     name: 'Développement Frontend'
   })
@@ -308,9 +306,7 @@ console.log('Mise à jour:', result.message);
 ```javascript
 const response = await fetch('http://localhost:5000/api/v1/admin/category/1', {
   method: 'DELETE',
-  headers: {
-    'Authorization': `Bearer ${token}`
-  }
+  credentials: 'include' // Important pour envoyer les cookies
 });
 
 if (response.ok) {

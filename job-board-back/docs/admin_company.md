@@ -31,7 +31,7 @@ POST /api/v1/admin/company
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 Content-Type: application/json
 ```
 
@@ -93,7 +93,7 @@ GET /api/v1/admin/company
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres Query
@@ -114,6 +114,7 @@ Authorization: Bearer <jwt_token>
     {
       "id": 1,
       "name": "Epitech",
+      "siret": "12345678901234",
       "website": "https://epitech.eu",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Epitech_Official_Logo.png",
       "created_at": "2025-10-14 10:34:03",
@@ -122,6 +123,7 @@ Authorization: Bearer <jwt_token>
     {
       "id": 2,
       "name": "Digital Innovations",
+      "siret": "98765432109876",
       "website": "https://digitalinno.fr",
       "logo": null,
       "created_at": "2025-10-15 14:20:00",
@@ -133,8 +135,9 @@ Authorization: Bearer <jwt_token>
 
 ### Notes
 
-- Les champs `address`, `description` et `siret` sont exclus de la liste pour alléger la réponse
-- Ces informations complètes sont disponibles via l'endpoint de détail (GET /api/v1/admin/company/<id>)
+- Les champs `address` et `description` sont exclus de la liste pour alléger la réponse
+- Le champ `siret` est inclus dans la liste
+- Les informations complètes sont disponibles via l'endpoint de détail (GET /api/v1/admin/company/<id>)
 
 ### Codes d'Erreur
 
@@ -158,7 +161,7 @@ GET /api/v1/admin/company/<id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres URL
@@ -206,7 +209,7 @@ PUT /api/v1/admin/company/<id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 Content-Type: application/json
 ```
 
@@ -271,7 +274,7 @@ DELETE /api/v1/admin/company/<id>
 ### Headers
 
 ```
-Authorization: Bearer <jwt_token>
+Cookie: access_token_cookie=<jwt_token>
 ```
 
 ### Paramètres URL
@@ -315,9 +318,9 @@ Vous devez d'abord réassigner ou supprimer ces éléments.
 const response = await fetch('http://localhost:5000/api/v1/admin/company', {
   method: 'POST',
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
+  credentials: 'include', // Important pour envoyer les cookies
   body: JSON.stringify({
     name: 'StartupXYZ',
     address: '10 rue de la Tech, 75001 Paris',
@@ -337,9 +340,7 @@ console.log('Entreprise créée:', result.message);
 ```javascript
 const response = await fetch('http://localhost:5000/api/v1/admin/company?page=1&limit=20', {
   method: 'GET',
-  headers: {
-    'Authorization': `Bearer ${token}`
-  }
+  credentials: 'include' // Important pour envoyer les cookies
 });
 
 const data = await response.json();
@@ -355,9 +356,9 @@ data.result.forEach(company => {
 const response = await fetch('http://localhost:5000/api/v1/admin/company/1', {
   method: 'PUT',
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json'
   },
+  credentials: 'include', // Important pour envoyer les cookies
   body: JSON.stringify({
     logo: 'https://newlogo.com/logo.png',
     website: 'https://new-website.com'
@@ -373,9 +374,7 @@ console.log('Mise à jour:', result.message);
 ```javascript
 const response = await fetch('http://localhost:5000/api/v1/admin/company/1', {
   method: 'DELETE',
-  headers: {
-    'Authorization': `Bearer ${token}`
-  }
+  credentials: 'include' // Important pour envoyer les cookies
 });
 
 if (response.ok) {
