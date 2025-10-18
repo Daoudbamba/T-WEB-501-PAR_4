@@ -60,7 +60,6 @@ def get_job_offer():
         del item['company']['siret']
         del item['company']['created_at']
         del item['company']['modified_at']
-        del item['description']
         del item['status']
         del item['salary']
 

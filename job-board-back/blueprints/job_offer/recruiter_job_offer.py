@@ -67,7 +67,6 @@ def get_recruiter_job_offer():
 
         del item['category_id']
         del item['company_id']
-        del item['description']
         del item['salary']
 
     return make_pagination_response(
