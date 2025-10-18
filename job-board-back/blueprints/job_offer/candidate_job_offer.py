@@ -101,7 +101,9 @@ def get_job_offer_detail_logic(id: int, simple_version : bool = False, is_admin_
     del job_offer['company']['created_at']
     del job_offer['company']['modified_at']
     del job_offer['company']['siret']
-    del job_offer['status']
+
+    if not is_admin_request:
+        del job_offer['status']
 
     if simple_version:
         job_offer = {
