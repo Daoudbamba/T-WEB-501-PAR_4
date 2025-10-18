@@ -59,7 +59,6 @@ def get_company():
     for item in results:
         del item['address']
         del item['description']
-        del item['siret']
 
     return make_pagination_response(
         pagination.page,
