@@ -155,11 +155,11 @@ Interface d'administration pour gérer l'ensemble de la plateforme.
 
 #### Fonctionnalités
 - 👥 **Utilisateurs** : CRUD complet, attribution rôle admin/recruteur
-- 🏢 **Entreprises** : Gestion des entreprises et recruteurs
+- 🏢 **Entreprises** : Gestion des entreprises
 - 🏷️ **Catégories** : Classification des offres
-- 💼 **Offres d'emploi** : Gestion complète avec filtres et statuts
+- 💼 **Offres d'emploi** : Gestion complète avec statuts
 - 📋 **Candidatures** : Visualisation et modification des statuts
-- 📊 Tables interactives avec tri, pagination et recherche
+- 📊 Tables interactives avec pagination
 
 #### Stack Technique
 - React 19 + TypeScript
