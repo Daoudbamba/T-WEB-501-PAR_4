@@ -14,20 +14,29 @@ export function getUserColumns({
 }: UserActionsProps): ColumnDef<User>[] {
   return [
     {
+      accessorKey: "id",
+      header: "ID",
+      cell: ({ row }) => <span className="text-gray-300">#{row.original.id}</span>,
+    },
+    {
       accessorKey: "first_name",
       header: "First Name",
+      cell: ({row}) => <span className="text-white">{row.original.first_name}</span>,
     },
     {
       accessorKey: "last_name",
       header: "Last Name",
+      cell: ({row}) => <span className="text-white">{row.original.last_name}</span>,
     },
     {
       accessorKey: "email",
       header: "Email",
+      cell: ({row}) => <span className="text-white">{row.original.email}</span>,
     },
     {
       accessorKey: "phone",
       header: "Phone",
+      cell: ({row}) => <span className="text-white">{row.original.phone}</span>,
     },
     {
       accessorKey: "company",

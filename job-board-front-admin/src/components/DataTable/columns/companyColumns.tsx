@@ -43,6 +43,11 @@ export function getCompanyColumns({
       },
     },
     {
+      accessorKey: "siret",
+      header: "Siret",
+      cell: ({row}) => <span className="text-white">{row.original.siret}</span>,
+    },
+    {
       id: "actions",
       header: "Actions",
       cell: ({ row }) => {
