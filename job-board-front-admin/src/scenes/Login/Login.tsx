@@ -59,6 +59,7 @@ function Login() {
               id="email"
               type="email"
               placeholder="name@company.com"
+              autoComplete="username"
               {...register("email")}
               className={errors.email ? "border-red-500 focus:ring-red-500 focus:border-red-500" : ""}
             />
@@ -73,6 +74,7 @@ function Login() {
               id="password"
               type="password"
               placeholder="••••••••"
+              autoComplete="current-password"
               {...register("password")}
               className={errors.password ? "border-red-500 focus:ring-red-500 focus:border-red-500" : ""}
             />
