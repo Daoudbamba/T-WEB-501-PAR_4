@@ -1,0 +1,82 @@
+@media screen and (orientation: portrait) {
+    main {
+        height: 80%;
+        overflow: scroll;
+    }
+
+    ul {
+        padding: 0;
+    }
+
+    header {
+        height: 7.5%;
+        margin-top: 2.5%;
+
+        h1 {
+            font-size: 4vw;
+            width: 20%;
+        }
+
+        div {
+            button {
+                height: 60%;
+            }
+        }
+
+        .list {
+            width: 90;
+            margin: 5%;
+        }
+
+        .menu {
+            justify-content: space-between;
+        }
+    }
+
+    div.card {
+        margin: 1%;
+        margin-bottom: 5%;
+        width: 46%;
+
+        .presJob {
+            .nameJob {
+                font-size: 3vw;
+            }
+
+            .companyName {
+                font-size: 1.5vh;
+            }
+
+            .jobDate {
+                font-size: 1vh;
+            }
+        }
+    }
+
+    .filters {
+        width: 95%;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: row;
+        justify-content: start;
+        margin-left: 5%;
+        gap: 3%;
+
+        ul {
+            width: 20%;
+        }
+
+            h3 {
+                font-size: 2.5vw;
+            }
+
+            h3:hover {
+                background-color: rgb(108, 108, 108);
+            }
+
+            label {
+                font-size: 2vw;
+            }
+    }
+}

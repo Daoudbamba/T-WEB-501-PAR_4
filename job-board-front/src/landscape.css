@@ -1,0 +1,61 @@
+@media screen and (orientation: landscape) {
+    header {
+        height: 10%;
+
+        h1 {
+            font-size: 2vw;
+            width: 20%;
+        }
+
+        div {
+            button {
+                width: 20%;
+            }
+        }
+    }
+
+    main {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+
+        .filtre {
+            width: 20%;
+        }
+
+        .list {
+            width: 75%;
+        }
+    }
+
+    .filters {
+        h3 {
+            width: 100%;
+            font-size: 1.5vw;
+        }
+
+        h3:hover {
+            background-color: rgb(108, 108, 108);
+            cursor: pointer;
+        }
+
+        label {
+            cursor: pointer;
+        }
+    }
+
+    .profil {
+        #confirmation {
+            .buttonLogOut {
+
+                color: white;
+                background: transparent;
+                border: solid 1px black;
+                font-size: 2vw;
+                padding: 0.5%;
+
+            }
+        }
+    }
+
+}
