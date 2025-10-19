@@ -115,32 +115,35 @@ python app.py
 
 **📂 Dossier** : `job-board-front/` <br/>
 **🔧 Technologie** : React + Vite <br/>
-**⚠️ Statut** : **En cours de développement** <br/>
+**✅ Statut** : **Fonctionnel** <br/>
 
 Interface publique pour les candidats et recruteurs.
 
-#### Fonctionnalités Prévues
-- 🔍 Recherche et filtrage d'offres d'emploi
+#### Fonctionnalités
+- 🔍 Recherche et filtrage d'offres d'emploi (titre, catégorie, type de contrat, localisation)
 - 📝 Candidature avec ou sans compte
 - 👤 Création et gestion de profil candidat
-- 💼 Interface recruteur pour gérer les offres
-- 📊 Tableau de bord des candidatures
+- 📋 Suivi des candidatures pour les utilisateurs connectés
+- 🔐 Authentification sécurisée (JWT cookies)
 - 📱 Design responsive
 
-#### Stack Technique (Prévu)
+#### Stack Technique
 - React 19
-- Vite
+- Vite 7
+- React Router (navigation)
+- CSS modules pour le styling
+- Fetch API pour les requêtes HTTP
 
 #### Quick Start
 ```bash
 cd job-board-front
 npm install
+cp .env.example .env
+# Configurer VITE_API_URL dans .env
 npm run dev
 ```
 
 **URL par défaut** : `http://localhost:5173`
-
-> ⚠️ **Note** : Le README spécifique de ce projet n'est pas encore disponible. Il sera créé une fois le développement plus avancé.
 
 ---
 
@@ -232,13 +235,17 @@ npm run dev
 
 **Panel admin accessible sur** : `http://localhost:5173`
 
-#### 4. (Optionnel) Lancer le Frontend Utilisateur
+#### 4. Lancer le Frontend Utilisateur
 
 ```bash
 cd ../job-board-front
 npm install
+cp .env.example .env
+# Configurer VITE_API_URL dans .env
 npm run dev
 ```
+
+**Frontend utilisateur accessible sur** : `http://localhost:5173`
 
 #### 5. Créer un Administrateur
 
@@ -306,7 +313,7 @@ Vous pouvez maintenant vous connecter au panel admin avec `admin@example.com`.
 - **Email** : Flask-Mail
 - **CORS** : Flask-CORS
 
-### Frontend Utilisateur (En cours)
+### Frontend Utilisateur
 - **Framework** : React 19
 - **Build** : Vite 7
 - **Styling** : CSS pur
@@ -459,16 +466,21 @@ Accédez à `http://localhost:5000` pour consulter :
 - [x] Panel administrateur fonctionnel
 - [x] Docker Compose pour déploiement facile
 - [x] Gestion des candidatures avec/sans compte
+- [x] Frontend utilisateur
+  - [x] Page d'accueil
+  - [x] Liste des offres avec filtres avancés
+  - [x] Détail d'une offre
+  - [x] Formulaire de candidature (avec/sans compte)
+  - [x] Espace candidat (profil, candidatures)
+  - [x] Espace recruteur (offres, candidatures)
 
-### 🚧 En Cours
+### 🚀 Améliorations Futures
 
-- [ ] Frontend utilisateur
-  - [ ] Page d'accueil
-  - [ ] Liste des offres avec filtres
-  - [ ] Détail d'une offre
-  - [ ] Formulaire de candidature
-  - [ ] Espace candidat
-  - [ ] Espace recruteur
+- [ ] Notifications en temps réel
+- [ ] Messagerie entre recruteurs et candidats
+- [ ] Analytics et statistiques avancées
+- [ ] Export des données (CSV, PDF)
+- [ ] Tests E2E automatisés
 
 ---
 
