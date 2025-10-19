@@ -225,13 +225,11 @@ job-board-front-admin/
 │   │   │   ├── jobOffers.ts  # Endpoints offres d'emploi
 │   │   │   ├── applications.ts # Endpoints candidatures
 │   │   │   └── common.ts     # Configuration API commune
+│   │   ├── enumHelpers.ts    # Helpers pour les enums
 │   │   └── utils.ts          # Utilitaires
 │   │
 │   ├── types/                 # Types TypeScript
 │   │   └── database.ts       # Types de la base de données
-│   │
-│   ├── utils/                 # Fonctions utilitaires
-│   │   └── enumHelpers.ts    # Helpers pour les enums
 │   │
 │   ├── App.tsx               # Composant racine
 │   ├── main.tsx              # Point d'entrée

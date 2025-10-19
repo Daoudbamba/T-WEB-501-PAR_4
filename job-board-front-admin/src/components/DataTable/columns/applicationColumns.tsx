@@ -2,7 +2,7 @@ import { ColumnDef } from "@tanstack/react-table"
 import { Application, ApplicationStatus } from "@/types/database"
 import { Button } from "@/components/ui/button"
 import { Edit, Trash2 } from "lucide-react"
-import { getEnumLabel } from "@/utils/enumHelpers"
+import { getEnumLabel } from "services/enumHelpers"
 
 interface ApplicationActionsProps {
   onEdit: (application: Application) => void

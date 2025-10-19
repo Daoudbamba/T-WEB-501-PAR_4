@@ -1,3 +1,6 @@
+import {ClassValue, clsx} from "clsx";
+import {twMerge} from "tailwind-merge";
+
 enum RequestMethod {
     GET = 'GET',
     POST = 'POST',
@@ -35,4 +38,8 @@ export {
     makeRequest,
     getParamsStr,
     RequestMethod
+}
+
+export function cn(...inputs: ClassValue[]) {
+    return twMerge(clsx(inputs))
 }
