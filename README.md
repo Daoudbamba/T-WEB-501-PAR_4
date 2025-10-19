@@ -117,7 +117,7 @@ python app.py
 **📂 Dossier** : `job-board-front/` <br/>
 **🔧 Technologie** : React + Vite <br/>
 **✅ Statut** : **Fonctionnel** <br/>
-**📄 Documentation** : [README Frontend](./job-board-front/README.md) <br/>
+**📄 Documentation** : [README Frontend](./job-board-front/readme.md) <br/>
 
 Interface publique pour les candidats et recruteurs.
 
