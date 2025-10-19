@@ -1,0 +1,44 @@
+services:
+  api:
+    image: dazucrisx/job-board-back-api
+    ports:
+      - "40020:5000"
+    env_file:
+        - .env
+        - .docker.env
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /app
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - flask-sql
+
+  db:
+    image: mariadb:lts-noble
+    container_name: mysql_flask_project
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE} 
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql     
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql      
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - flask-sql
+
+volumes:
+  mysql_data:
+networks:
+  flask-sql:
+    driver: bridge
