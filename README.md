@@ -29,7 +29,7 @@ Plateforme complète de gestion d'offres d'emploi et de candidatures, composée 
 - Aux **recruteurs** de publier des offres et gérer les candidatures reçues
 - Aux **administrateurs** de gérer l'ensemble de la plateforme
 
-Le projet est divisé en trois applications indépendantes mais interconnectées, communiquant via une API REST sécurisée.
+Le projet est divisé en deux applications indépendantes mais interconnectées via une API REST sécurisée.
 
 ---
 
@@ -45,7 +45,7 @@ Le projet est divisé en trois applications indépendantes mais interconnectées
          ┌───────▼──────┐ ┌──▼──────┐ ┌──▼────────────┐
          │   Frontend   │ │ Backend │ │Panel Admin    │
          │  Utilisateur │ │   API   │ │               │
-         │  (En cours)  │ │ (Flask) │ │ (React + TS)  │
+         │  (React)     │ │ (Flask) │ │ (React + TS)  │
          └──────────────┘ └────┬────┘ └───────────────┘
                                │
                           ┌────▼─────┐
