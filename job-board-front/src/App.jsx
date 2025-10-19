@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useEffect } from 'react'
-import { getJobOffer, getJobCategory, getConnexion } from './api'
+import { getJobOffer, getJobCategory, getConnexion, makeRequest, getProfil, modifyProfil } from './api'
 import './reset.css'
 import './App.css'
 import './landscape.css'
@@ -92,36 +92,76 @@ function Candidatures({ }) {
   )
 }
 
-function Profile({ connected }) {
+function LogIn({ }) {
+  return (
+    <>
+      <div className="logIn">
+        <h2>Log in</h2>
+        <div className="form">
+          <input type="text" name="email adress" id="mail" placeholder='type your email' />
+          <input type="text" name="password" id="password" placeholder='type your password' />
+          <button onClick={() => getConnexion(document.getElementById("mail").value, document.getElementById("password").value)}>Log in</button>
+        </div>
+      </div>
+    </>
+  )
+}
 
+function Profile({ }) {
+  let [isConnected, setIsConnected] = useState(false);
+  let [profile, setProfile] = useState([]);
 
-  switch (connected) {
+  useEffect(() => {
+    makeRequest().then((response) => {
+      setIsConnected(response.ok);
+    });
+  });
+
+  useEffect(() => {
+    getProfil().then((response) => {
+      setProfile(response)
+    })
+  }, [isConnected])
+
+  const confirm = () => {
+    let button = document.getElementById("confirmation")
+    button.setAttribute("class" , "display")
+  }
+
+  const sendConfirm = () => {
+    let email = document.getElementById("email").value;
+    let first = document.getElementById("first_name").value;
+    let last = document.getElementById("last_name").value;
+    let phone = document.getElementById("phone").value;
+
+    modifyProfil(email, first, last, phone)
+  }
+
+  switch (isConnected) {
     case true:
       return <>
         <div className="profil">
           <h2>My profil</h2>
           <div className="mainContent">
-            <div className="filters">
-              <ul className="filterContract display" id='filterContract' >
-                <button>Profil</button>
-                <button>My CV</button>
+            <div className="contentProfil">
+              <ul className="persoInformation">
+                <label htmlFor="email"><h4>email :</h4><input onChange={() => confirm()} type="email" placeholder={profile.email} id="email" /></label>
+                <label htmlFor="first_name"><h4>first name :</h4><input onChange={() => confirm()} type="text" placeholder={profile.first_name} id="first_name" /></label>
+                <label htmlFor="last_name"><h4>last name :</h4><input onChange={() => confirm()} type="text" placeholder={profile.last_name} id="last_name" /></label>
+                <label htmlFor="phone"><h4>phone number</h4><input onChange={() => confirm()} type="tel" placeholder={profile.phone} id="phone" /></label>
               </ul>
-            </div>
+              <div id="confirmation">
+                <button onClick={() => sendConfirm()} className="buttonConfirmation">
+                  confirm
+                </button>
+              </div>
+              </div>
           </div>
         </div>
       </>
 
     case false:
-      return <>
-        <div className="logIn">
-          <h2>Log in</h2>
-          <div className="form">
-            <input type="text" name="email adress" id="mail" placeholder='type your email' />
-            <input type="text" name="password" id="password" placeholder='type your password' />
-            <button onClick={() => getConnexion(document.getElementById("mail").value, document.getElementById("password").value)}>Log in</button>
-          </div>
-        </div>
-      </>
+      return (<LogIn></LogIn>)
   }
 }
 
@@ -131,7 +171,7 @@ function Company({ }) {
   )
 }
 
-function Listing({ info, menu, display, connected }) {
+function Listing({ info, menu, display, profile }) {
   switch (display) {
     case "home":
       return (<main><Home info={info} menu={menu}></Home></main>)
@@ -146,7 +186,7 @@ function Listing({ info, menu, display, connected }) {
     case "profil":
       return (
         <main>
-          <Profile connected={connected}></Profile>
+          <Profile></Profile>
         </main>
       )
 
@@ -163,7 +203,6 @@ function App() {
   const [candid, setCandid] = useState([]);
   const [category, setCategory] = useState([]);
   const [display, setDisplay] = useState("home");
-  const [connected, setConnected] = useState(false);
 
   const changeDisplay = (e) => {
     setDisplay(e);
@@ -190,7 +229,7 @@ function App() {
   return (
     <>
       <Menu changeDisplay={(e) => changeDisplay(e)}></Menu>
-      <Listing info={candid} menu={category} display={display} connected={connected}></Listing>
+      <Listing info={candid} menu={category} display={display}></Listing>
     </>
   )
 }
