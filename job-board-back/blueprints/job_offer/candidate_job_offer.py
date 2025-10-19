@@ -15,6 +15,7 @@ def get_job_offer():
     limit = request.args.get('limit', default=10, type=int)
     contract_type = request.args.get('contract_type', type=int)
     category_id = request.args.get('category_id', type=int)
+    title = request.args.get('title', type=str)
 
     try:
         if contract_type is not None:
@@ -31,6 +32,9 @@ def get_job_offer():
 
     if category_id is not None:
         query = query.filter(JobOffer.category_id == category_id)
+
+    if title is not None and title.strip():
+        query = query.filter(JobOffer.title.ilike(f'%{title}%'))
 
     query = query.order_by(JobOffer.published_at.desc())
 

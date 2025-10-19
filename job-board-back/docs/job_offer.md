@@ -30,6 +30,7 @@ GET /api/v1/job-offer
 | `limit` | integer | 10 | Nombre d'éléments par page |
 | `contract_type` | integer | null | Filtrer par type de contrat (0=PERMANENT, 1=FIXED_TERM, 2=INTERNSHIP, 3=FREELANCE) |
 | `category_id` | integer | null | Filtrer par catégorie d'emploi |
+| `title` | string | null | Rechercher par titre d'offre (recherche insensible à la casse, partielle) |
 
 #### Réponse Succès (200)
 
@@ -73,6 +74,7 @@ GET /api/v1/job-offer
 - Seules les offres avec `status = ACTIVE (0)` sont retournées
 - Triées par date de publication (plus récente en premier)
 - Les filtres sont optionnels et peuvent être combinés
+- La recherche par titre utilise une correspondance partielle (ex: "dev" trouve "Développeur", "développeur senior", etc.)
 
 #### Codes d'Erreur
 
@@ -441,6 +443,29 @@ data.result.forEach(offer => {
 });
 ```
 
+### Candidat : Rechercher des Offres par Titre
+
+```javascript
+// Recherche simple par titre
+const response = await fetch('http://localhost:5000/api/v1/job-offer?title=développeur', {
+  method: 'GET'
+});
+
+const data = await response.json();
+console.log(`${data.count} offres trouvées pour "développeur"`);
+data.result.forEach(offer => {
+  console.log(`${offer.title} - ${offer.company.name}`);
+});
+
+// Recherche combinée : titre + type de contrat + catégorie
+const response2 = await fetch('http://localhost:5000/api/v1/job-offer?title=full%20stack&contract_type=0&category_id=1&page=1&limit=10', {
+  method: 'GET'
+});
+
+const data2 = await response2.json();
+console.log(`${data2.count} offres CDI "full stack" en Tech`);
+```
+
 ### Candidat : Voir le Détail d'une Offre
 
 ```javascript
@@ -517,7 +542,8 @@ console.log('Mise à jour:', result.message);
 - **Routes recruteur** : Authentification requise avec `credentials: 'include'`
 - **Permissions** : Les recruteurs ne peuvent gérer que les offres de leur entreprise
 - **Visibilité** : Seules les offres ACTIVE sont visibles publiquement
-- **Filtrage** : Les candidats peuvent filtrer par type de contrat et catégorie
+- **Filtrage** : Les candidats peuvent filtrer par type de contrat, catégorie et titre (recherche textuelle)
+- **Recherche** : La recherche par titre est insensible à la casse et effectue une correspondance partielle
 
 ---
 
