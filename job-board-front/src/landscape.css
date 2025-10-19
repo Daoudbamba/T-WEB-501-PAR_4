@@ -43,4 +43,19 @@
             cursor: pointer;
         }
     }
+
+    .profil {
+        #confirmation {
+            .buttonLogOut {
+
+                color: white;
+                background: transparent;
+                border: solid 1px black;
+                font-size: 2vw;
+                padding: 0.5%;
+
+            }
+        }
+    }
+
 }

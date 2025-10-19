@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useEffect } from 'react'
-import { getJobOffer, getJobCategory, getConnexion, makeRequest, getProfil, modifyProfil } from './api'
+import { getJobOffer, getJobCategory, getConnexion, makeRequest, getProfil, modifyProfil , getJobOfferCategoryFilter} from './api'
 import './reset.css'
 import './App.css'
 import './landscape.css'
@@ -32,7 +32,7 @@ function Menu({ changeDisplay }) {
   )
 }
 
-function Card({ info }) {
+function Card({ info, changeDisplay }) {
   return (
     <div className="card">
       <div className="picture">
@@ -43,26 +43,30 @@ function Card({ info }) {
           {info.title}
         </div>
         <div className="companyName">
-          {info.company.name}
+          {info.description}
         </div>
         <div className="jobDate">
           {info.date}
         </div>
         <div className="moreInfo">
-          <button>Learn more</button>
+          <button onClick={(e) => changeDisplay("learnMore")}>Learn more</button>
         </div>
       </div>
     </div>
   )
 }
 
-function Home({ info, menu }) {
+function Home({ info, menu, changeDisplay }) {
+  const [displayAside, setDisplayAside] = useState("asideSection")
   function display(div) {
     document.getElementById(div).classList.toggle("display");
   }
+
+
+
   return (
     <>
-      <div className="filters">
+      <div id='asideSection' className="filters">
         <ul className="filterContract" id='filterContract' >
           <h3 onClick={(e) => display("filterContract")}>contract type</h3>
           <label htmlFor="CDI"><input type="radio" name="contract" id="CDI" />CDI</label>
@@ -79,7 +83,7 @@ function Home({ info, menu }) {
       </div>
       <div className="list">
         {info.map((inf, index) => {
-          return <Card info={inf}></Card>
+          return <Card info={inf} changeDisplay={(e) => changeDisplay(e)}></Card>
         })}
       </div>
     </>
@@ -151,8 +155,11 @@ function Profile({ }) {
                 <label htmlFor="phone"><h4>phone number</h4><input onChange={() => confirm()} type="tel" placeholder={profile.phone} id="phone" /></label>
               </ul>
               <div id="confirmation">
-                <button onClick={() => sendConfirm()} className="buttonConfirmation">
+                <button onClick={() => sendConfirm()} className="confirmButton">
                   confirm
+                </button>
+                <button onClick={() => sendConfirm()} className="buttonLogOut">
+                  Log out
                 </button>
               </div>
               </div>
@@ -171,10 +178,18 @@ function Company({ }) {
   )
 }
 
-function Listing({ info, menu, display, profile }) {
+function LearnMore ({}) {
+  return(
+    <>
+      <h1>test</h1>
+    </>
+  )
+}
+
+function Listing({ info, menu, display, changeDisplay }) {
   switch (display) {
     case "home":
-      return (<main><Home info={info} menu={menu}></Home></main>)
+      return (<main><Home info={info} menu={menu} changeDisplay={(e) => changeDisplay(e)}></Home></main>)
 
     case "candidatures":
       return (
@@ -196,6 +211,13 @@ function Listing({ info, menu, display, profile }) {
           <Company></Company>
         </main>
       )
+
+      case "learnMore":
+        return (
+          <main>
+            <LearnMore></LearnMore>
+          </main>
+        )
   }
 }
 
@@ -229,7 +251,7 @@ function App() {
   return (
     <>
       <Menu changeDisplay={(e) => changeDisplay(e)}></Menu>
-      <Listing info={candid} menu={category} display={display}></Listing>
+      <Listing info={candid} menu={category} display={display} changeDisplay={(e) => changeDisplay(e)}></Listing>
     </>
   )
 }

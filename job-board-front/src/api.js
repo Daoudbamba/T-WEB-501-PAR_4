@@ -6,6 +6,12 @@ export const getJobOffer = async () => {
     return data
 };
 
+export const getJobOfferCategoryFilter = async (id) => {
+    const response = await fetch(url.concat("job-offer?category=".concat(id)));
+    let data = await response.json();
+    return data
+};
+
 export const getJobCategory = async () => {
     const response = await fetch(url.concat("category"));
     let data = await response.json();
@@ -74,5 +80,4 @@ export const makeRequest = async function () {
     const result = await response.json();
     return response;
 }
-
 
