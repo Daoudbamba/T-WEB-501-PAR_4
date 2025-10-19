@@ -1,0 +1,16 @@
+input: .
+output: .retype
+
+url: localhost:5000 # Backend API URL
+
+branding:
+  title: JobBoard API
+  label: Documentation
+
+links:
+  - text: GitHub
+    link: https://github.com
+    icon: mark-github
+
+footer:
+  copyright: "&copy; Copyright {{ year }}. JobBoard API Documentation."

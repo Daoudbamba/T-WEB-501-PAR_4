@@ -1,0 +1,14 @@
+.venv
+.idea
+__pycache__
+.env
+test.html
+node_modules
+.docker.env
+init.sql
+.DS_Store
+reset_branch_from_dev.sh
+run_project.sh
+push-image.sh
+migrations
+schema.sql
