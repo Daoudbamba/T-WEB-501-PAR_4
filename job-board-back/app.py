@@ -160,5 +160,5 @@ def create_app():
 
 
 if __name__ == '__main__':
-    app = create_app()
-    app.run(host="0.0.0.0", debug=cfg.FLASK_DEBUG)
+    app = create_app()s
+    app.run(host="0.0.0.0", debug=cfg.FLASK_DEBUG, port=cfg.APP_PORT)
