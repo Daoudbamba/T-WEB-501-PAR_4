@@ -2,6 +2,8 @@
 
 API REST complète pour la gestion d'offres d'emploi et de candidatures, développée avec Flask.
 
+API en ligne : [https://jobboard-api.dazu.fr](https://jobboard-api.dazu.fr)
+
 ## Table des Matières
 
 - [Aperçu](#aperçu)

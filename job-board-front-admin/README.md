@@ -2,6 +2,8 @@
 
 Interface d'administration pour la plateforme JobBoard, développée avec React, TypeScript et Vite.
 
+Site en ligne : [https://jobboard-admin.dazu.fr](https://jobboard-admin.dazu.fr)
+
 ## Table des Matières
 
 - [Aperçu](#aperçu)
