@@ -78,6 +78,7 @@ Le projet est divisé en deux applications indépendantes mais interconnectées 
 
 **📂 Dossier** : `job-board-back/` <br/>
 **🔧 Technologie** : Flask (Python) <br/>
+**✅ Statut** : **Fonctionnel** <br/>
 **📄 Documentation** : [README Backend](./job-board-back/README.md) <br/>
 
 API REST complète fournissant tous les endpoints nécessaires pour la plateforme.
@@ -116,6 +117,7 @@ python app.py
 **📂 Dossier** : `job-board-front/` <br/>
 **🔧 Technologie** : React + Vite <br/>
 **✅ Statut** : **Fonctionnel** <br/>
+**📄 Documentation** : [README Frontend](./job-board-front/README.md) <br/>
 
 Interface publique pour les candidats et recruteurs.
 
@@ -151,8 +153,8 @@ npm run dev
 
 **📂 Dossier** : `job-board-front-admin/` <br/>
 **🔧 Technologie** : React + TypeScript + Vite <br/>
-**📄 Documentation** : [README Admin](./job-board-front-admin/README.md) <br/>
 **✅ Statut** : **Fonctionnel** <br/>
+**📄 Documentation** : [README Admin](./job-board-front-admin/README.md) <br/>
 
 Interface d'administration pour gérer l'ensemble de la plateforme.
 
