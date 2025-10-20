@@ -1,0 +1,52 @@
+{% extends base_template_path %}
+{% block content %}
+    <div style="text-align: center; padding: 1rem 0;">
+        <!-- Header -->
+        <h1 style="margin: 0 0 1.5rem; font-size: 24px; color: #1a1a1a; font-weight: 600;">
+            Your Application Has Been Sent
+        </h1>
+
+        <!-- Main message -->
+        <p style="margin: 0 0 1.5rem; color: #4b5563; font-size: 16px; line-height: 1.6;">
+            Thank you for applying for the position of <strong>{{ job_title }}</strong>.
+            Your application has been successfully submitted to {{ job_company_name }}
+        </p>
+
+        <!-- Confirmation box -->
+        <div style="margin: 1.5rem 0; padding: 1rem; background-color: #F0FDF4; border-radius: 8px; border-left: 4px solid #22C55E; text-align: left;">
+            <p style="margin: 0; color: #166534; font-size: 14px; line-height: 1.5;">
+                Your application was sent on {{ date }} at {{ time }}.
+            </p>
+        </div>
+
+        <!-- Next steps -->
+        <p style="margin: 1.5rem 0; color: #4b5563; font-size: 15px; line-height: 1.6;">
+            The employer will review your application directly.
+            If your profile matches their requirements, they may contact you for the next steps in the recruitment process.
+        </p>
+
+        <!-- Platform reminder -->
+        <p style="margin: 1.5rem 0; color: #64748b; font-size: 14px; line-height: 1.6;">
+            Please note that {{ company_name }} acts only as an intermediary platform and does not make hiring decisions.
+            All communications and decisions will be handled by the employer.
+        </p>
+
+        <!-- Support contact -->
+        <p style="margin: 1.5rem 0; color: #4b5563; font-size: 14px; line-height: 1.6;">
+            If you experience any issues with your application submission, you can contact our support team at
+            <a href="mailto:{{ support_email }}" style="color: #00D4FF; text-decoration: none; font-weight: 500;">
+                {{ support_email }}
+            </a>.
+        </p>
+
+        <!-- Signature -->
+        <div style="margin-top: 2rem; text-align: left; color: #4b5563;">
+            <p style="margin: 0 0 0.5rem;">
+                Best regards,
+            </p>
+            <p style="margin: 0; font-weight: 500;">
+                The {{ company_name }} Team
+            </p>
+        </div>
+    </div>
+{% endblock %}

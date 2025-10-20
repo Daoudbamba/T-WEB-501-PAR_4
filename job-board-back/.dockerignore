@@ -1,0 +1,53 @@
+# Environnements virtuels
+.venv
+venv/
+env/
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Fichiers sensibles
+.env
+.docker.env
+*.pem
+*.key
+secrets/
+
+# Fichiers de test
+test.html
+tests/
+*.test.py
+
+# Node (si présent)
+node_modules
+npm-debug.log
+
+# Base de données
+*.sql
+*.db
+*.sqlite
+
+# Système
+.DS_Store
+.git
+.gitignore
+.gitattributes
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Documentation (optionnel)
+README.md
+docs/
