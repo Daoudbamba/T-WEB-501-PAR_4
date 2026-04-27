@@ -28,7 +28,7 @@ GET /api/v1/job-offer
 |-----------|------|--------|-------------|
 | `page` | integer | 1 | Numéro de page |
 | `limit` | integer | 10 | Nombre d'éléments par page |
-| `contract_type` | integer | null | Filtrer par type de contrat (0=PERMANENT, 1=FIXED_TERM, 2=INTERNSHIP, 3=FREELANCE) |
+| `contract_type` | integer | null | Filtrer par type de contrat (0=PERMANENT, 1=FIXED_TERM, 2=INTERNSHIP, 3=FREELANCE, 4=ALTERNANCE) |
 | `category_id` | integer | null | Filtrer par catégorie d'emploi |
 | `title` | string | null | Rechercher par titre d'offre (recherche insensible à la casse, partielle) |
 

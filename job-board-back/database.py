@@ -20,6 +20,7 @@ class ContractType(DataEnum):
     FIXED_TERM = 1
     INTERNSHIP = 2
     FREELANCE = 3
+    ALTERNANCE = 4
 
 class JobOfferStatus(DataEnum):
     ACTIVE = 0
