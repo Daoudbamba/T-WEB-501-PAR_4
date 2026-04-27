@@ -1,0 +1,28 @@
+Voici des axes concrets pour aller vers un “vrai” produit vendable, plus sécurisé et avancé.
+
+Sécurité / Authentification
+
+Ajouter la vérification d’email + expiration des liens d’activation.
+Forcer HTTPS, Secure/HttpOnly sur tous les cookies, bonnes politiques CORS.
+Mettre en place 2FA (TOTP ou email OTP) pour les comptes admin / entreprise.
+Limiter les tentatives de login (rate limiting, captcha après X échecs).
+Journaliser les actions sensibles (connexion, création/suppression d’offre, changement de rôle).
+Gestion des rôles et des données
+
+Rôles plus fins: candidat, recruteur, recruteur manager, admin global.
+Multi-entreprises / multi-tenants (un compte peut gérer plusieurs sociétés, ou plusieurs admins par entreprise).
+Historique des offres (versions, qui a modifié quoi et quand).
+Meilleure gestion RGPD: export/suppression de compte, consentement emails, mentions légales et politique de confidentialité.
+Fonctionnalités produit
+
+Système de recherche avancée: filtres combinés, tri, sauvegarde de recherches, alertes email quand une nouvelle offre correspond.
+Côté entreprise: vue des candidatures par offre, pipeline de recrutement (Nouveau → Entretien → Offre envoyée → Refusé).
+Côté candidat: possibilité d’avoir plusieurs CV / lettres types, suivi des étapes de chaque candidature.
+Notifications email (et plus tard in‑app) pour chaque étape importante.
+Tech / Qualité / Industrialisation
+
+Tests automatisés (unitaires + d’intégration) sur le back et tests e2e basiques sur le front.
+CI/CD (GitHub Actions) avec lint, tests, build et déploiement (par ex. sur un PaaS ou Kubernetes).
+Monitoring et logs structurés (Prometheus/Grafana ou APM) + alertes en cas d’erreur 500 répétée.
+Séparation claire des configs par environnement (dev / staging / prod) avec secrets gérés dans un coffre (Vault, Azure Key Vault, etc.).
+Si tu veux, on peut choisir un axe (par ex. “sécuriser encore l’authentification” ou “ajouter un pipeline de recrutement côté entreprise”) et je te détaille un plan précis d’implémentation.
