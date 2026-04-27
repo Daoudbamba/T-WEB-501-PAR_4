@@ -2,6 +2,8 @@
 
 Plateforme complète de gestion d'offres d'emploi et de candidatures, composée de trois applications interconnectées.
 
+Repository maintenu par [@Daoudbamba](https://github.com/Daoudbamba).
+
 ---
 
 ## 📋 Table des Matières
@@ -483,6 +485,22 @@ Accédez à `http://localhost:5000` pour consulter :
 - [ ] Analytics et statistiques avancées
 - [ ] Export des données (CSV, PDF)
 - [ ] Tests E2E automatisés
+
+---
+
+## Etat Actuel (Publication GitHub)
+
+Projet en etat **fonctionnel** sur les 3 briques principales :
+- Backend API Flask
+- Frontend utilisateur React
+- Panel admin React + TypeScript
+
+Points importants avant push :
+- Verifier et nettoyer les fichiers generes localement (`node_modules`, `dist`)
+- Verifier les fichiers sensibles (`.env`) et conserver uniquement les templates (`.env.example`)
+- Committer les changements par blocs logiques (backend, frontend, documentation)
+
+Ce README est pret pour une publication sur un profil GitHub personnel et presente l'architecture, le demarrage, la stack et la roadmap.
 
 ---
 
